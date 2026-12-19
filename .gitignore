@@ -8,3 +8,17 @@ mlruns/
 *.egg-info/
 dist/
 build/
+_backup_original/
+_backup_before_db_fix/
+_diagnostics/
+
+# Secrets: real values stay local, only the *.example files are committed
+.env.*
+!.env.example
+*.pem
+*.key
+k8s/secret.yaml
+
+# Local environment and backup copies
+venv/
+_backup_before_gemini_fix/
