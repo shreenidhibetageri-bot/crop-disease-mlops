@@ -1,0 +1,25 @@
+# Keeps the Docker build small and fast. The model (models/) and code are kept.
+.git
+.github
+.vscode
+.pytest_cache
+__pycache__
+*.pyc
+.env
+
+# Dataset, experiment logs and backups: not needed to run the API
+data
+processed
+sample
+mlruns
+notebooks/eda_results
+_backup_original
+*.zip
+
+# Secrets and local-only folders must never go into the image
+.env.*
+k8s/secret.yaml
+venv
+_backup_before_db_fix
+_backup_before_gemini_fix
+_diagnostics

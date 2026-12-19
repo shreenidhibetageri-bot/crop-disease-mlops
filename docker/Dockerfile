@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.10-slim
 
 WORKDIR /app
 
@@ -11,18 +11,8 @@ RUN apt-get update && apt-get install -y \
 
 COPY requirements.txt .
 
-RUN pip install --upgrade pip && \
-    pip install numpy==1.23.5 && \
-    pip install tensorflow==2.12.0 && \
-    pip install fastapi==0.95.2 \
-                uvicorn==0.22.0 \
-                python-multipart \
-                pillow requests \
-                scikit-learn \
-                matplotlib \
-                seaborn pandas \
-                mlflow \
-                pydantic==1.10.13
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 

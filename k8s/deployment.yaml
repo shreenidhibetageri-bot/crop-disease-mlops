@@ -20,6 +20,11 @@ spec:
         imagePullPolicy: Never
         ports:
         - containerPort: 8000
+        # Database URI and API keys. See k8s/secret.example.yaml.
+        envFrom:
+        - secretRef:
+            name: cropai-secrets
+            optional: true
         resources:
           requests:
             memory: "512Mi"

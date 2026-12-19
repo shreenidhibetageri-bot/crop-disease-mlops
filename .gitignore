@@ -3,6 +3,8 @@ __pycache__/
 .env
 data/raw/
 *.h5
+# The trained model the API loads is committed, so a fresh clone runs
+!models/crop_disease_model.h5
 *.pt
 mlruns/
 *.egg-info/
