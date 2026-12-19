@@ -862,3 +862,59 @@ New file: `js/i18n.js` (translations for these pages; it stores the language whe
 6. Switch to Kannada, Tamil and Hindi and read the wording.
 
 Known and not changed: "Reset password" updates only this browser's copy, not the server, so server login still expects the old password.
+
+## Phase 4 done: Dashboard and all its sections
+
+Restyled `dashboard.html`: shell, Home, Drone Scan, Disease Forecast, Outbreak Map, Analytics, Weather, Soil, Finance, Prescription, History, AI Assistant, and Settings (10 panels).
+New files: `css/dashboard.css` (layout of the sections, dark theme last) and `js/dashboard-ui.js` (display helpers, no API calls).
+Also changed: `js/i18n.js` (new texts), `js/icons.js` (14 icons), and one line in `index.html` (the AI Assistant sidebar link). `login.html`, `pricing.html` and the backup were not touched.
+
+Every original id, function and translation key is still there, and every original API call is unchanged. One call was added: Home loads `GET /api/predictions/outbreak?limit=200` once, for the "Outbreaks within 25 km" card.
+
+### Counts against this plan
+| Pattern | Plan | Built |
+|---|---|---|
+| Hold to Confirm | 5 + 1 optional | All 6. Clear drone scan needs a hold only once there are results. |
+| Button to Progress | 12 in the whole app | B2 and B8 to B12 are on the dashboard. The optional B13 and B14 are done too, and History has its own Export button. |
+| Skeleton Handoff | 10 regions | S1 to S9 are on the dashboard. Extra: drone tiles and the Home outbreak card. |
+| Expand in place | 12 card kinds | E1 to E12. Extra: the 3 fixed stat cards (asked for in Phase 4, although section 6 advised against it), Home soil and drone, the Soil chart, drone tiles. |
+
+### To fix properly later
+1. **Drone Scan invents results when a scan fails.** They are kept, but now carry an amber "Demo data — scan failed" badge on tiles, rows and details, plus a note in the report. They still count in the healthy/diseased totals.
+2. **`/predict` answers HTTP 200 with `status:"error"` when it fails.** The old drone code showed that as "diseased". The page now treats it as a failed scan; the API should send an error code.
+3. **Soil moisture is always simulated.** Open-Meteo returned only empty values when checked. Now badged "Demo data".
+4. **The outbreak map is mostly simulated.** Reports without GPS are placed near a random city. The page and popups now say so. Analytics mixes in the same points when there are few real reports.
+5. The user's own detections always appear on the map as diseased: the code reads `health_status`, but history saves `healthStatus`.
+6. Delete account removes only this browser's copy. There is no delete call to the server, and there was none before.
+7. Built-in notifications state things that did not happen, for example a PM Kisan payment.
+8. The drone limit is 50 images, but the Pro window promises 100. The "Kubernetes pods" counter is only for show.
+
+### Translation
+- The new texts are machine-written in all 8 languages. A native speaker should check, first: the hold hints (`d_hold_*`), the delete dialog (`d_del_*`), the soil advice (`d_soil_*`) and the severity words (`d_critical`, `d_high`, `d_moderate`, `d_low`).
+- Still English: settings rows, finance text, weather and disease names, farming advice, notifications, toasts, and most labels in Forecast, Map and Analytics.
+
+### Checked
+Headless Chrome with real mouse and keyboard input, against a **simulated** API. The live API was not used, because every `/predict` call saves a record to MongoDB.
+
+- Every section in all 8 languages at 1280px, and in English at 1920px, in dark theme and with reduced motion: no overflow, no console errors.
+- With the API and weather service down, with no history, and with a free account.
+- Map pins line up and open the right popup after dragging, tilting and resizing.
+- Every switch, select and save in Settings, wrong passwords, and all holds: a tap does nothing, a hold works, and no browser pop-up appears.
+- Sidebar links both ways between Leaf Scan and the dashboard.
+
+### Not checked
+The live API and real map tiles, a real Gemini answer, voice input, real field photos, Firefox, Safari, a screen reader.
+
+### Please test by hand
+1. [ ] Start the API, log in, and check your name, scan count and weather on Home.
+2. [ ] Click every sidebar item, from the dashboard and from Leaf Scan.
+3. [ ] Scan a leaf, return to Home, and open it under Recent detections.
+4. [ ] Drone Scan: upload 5 to 10 real photos, start, then download the report. Stop the API and repeat; every result must say "Demo data — scan failed".
+5. [ ] Outbreak Map: drag quickly, zoom, click pins, use the filters, leave the page and come back.
+6. [ ] Weather: search for a city, then check that Soil and Forecast use it.
+7. [ ] Ask the AI Assistant a question in English and one in Kannada. Try the mic and the speaker.
+8. [ ] History: search, filter, open a row, export. Export before you test Clear all.
+9. [ ] Settings: change something in each panel and reload the page.
+10. [ ] With a spare account: hold Reset, then Delete account.
+11. [ ] Open Drone Scan, Forecast and Analytics with a free account.
+12. [ ] Try dark theme, then Tamil and Hindi, on your own screen.
