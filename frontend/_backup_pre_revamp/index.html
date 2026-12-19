@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaf Scan | CropAI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;}
+body{background:#f1f5f9;color:#1f2937;min-height:100vh;display:flex;}
+
+/* Sidebar */
+.sidebar{width:240px;background:#fff;height:100vh;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;padding:20px 0;position:fixed;left:0;top:0;}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px 20px;border-bottom:1px solid #e5e7eb;}
+.brand-logo{width:36px;height:36px;background:linear-gradient(135deg,#10b981,#059669);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.brand-name{font-size:18px;font-weight:700;}
+.menu{padding:16px 10px;flex:1;}
+.menu-item{display:flex;align-items:center;gap:12px;padding:11px 14px;color:#6b7280;text-decoration:none;border-radius:10px;margin-bottom:3px;cursor:pointer;transition:all 0.2s;font-size:14px;font-weight:500;border:none;background:none;width:100%;text-align:left;}
+.menu-item:hover{background:#f3f4f6;color:#111827;}
+.menu-item.active{background:#10b981;color:#fff;}
+.menu-item .icon{font-size:18px;width:20px;}
+.user-card{margin:12px;padding:14px;background:#f0fdf4;border-radius:12px;text-align:center;}
+.user-card .avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;margin:0 auto 8px;}
+.user-card h4{color:#065f46;font-size:13px;margin-bottom:2px;}
+.user-card p{color:#047857;font-size:11px;margin-bottom:10px;word-break:break-all;}
+
+/* Main */
+.main{margin-left:240px;flex:1;padding:24px 28px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.page-title{font-size:22px;font-weight:700;color:#111827;}
+.greeting{font-size:13px;color:#6b7280;}
+.greeting strong{color:#111827;}
+
+.card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,0.05);margin-bottom:16px;}
+.card-title{font-size:18px;font-weight:700;color:#111827;margin-bottom:6px;}
+.card-subtitle{font-size:13px;color:#6b7280;margin-bottom:20px;}
+
+/* Upload */
+.upload-area{border:2px dashed #10b981;border-radius:14px;padding:50px 20px;text-align:center;cursor:pointer;background:#f0fdf4;transition:all 0.3s;}
+.upload-area:hover,.upload-area.dragover{background:#d1fae5;border-color:#059669;}
+.upload-area .emoji{font-size:60px;margin-bottom:14px;}
+.upload-area .title{font-size:16px;font-weight:600;color:#065f46;margin-bottom:6px;}
+.upload-area .subtitle{font-size:13px;color:#6b7280;}
+input[type="file"]{display:none;}
+#preview{max-width:100%;max-height:300px;border-radius:12px;margin:16px auto;display:none;border:1px solid #e5e7eb;}
+.btn-primary{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-top:12px;box-shadow:0 4px 12px rgba(16,185,129,0.3);}
+.btn-primary:hover{transform:translateY(-1px);}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.btn-primary.loading::after{content:'';display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:8px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Results */
+.result{display:none;margin-top:16px;padding:24px;border-radius:14px;}
+.result.show{display:block;animation:slideUp 0.4s;}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.result.healthy{background:#d1fae5;border-left:4px solid #10b981;}
+.result.diseased{background:#fee2e2;border-left:4px solid #ef4444;}
+.result-title{font-size:20px;font-weight:700;margin-bottom:14px;}
+.result.healthy .result-title{color:#065f46;}
+.result.diseased .result-title{color:#991b1b;}
+.result-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.08);}
+.result-row:last-child{border-bottom:none;}
+.result-label{font-size:13px;color:#6b7280;font-weight:600;}
+.result-value{font-size:14px;color:#111827;font-weight:500;}
+.confidence-bar{margin-top:12px;background:rgba(0,0,0,0.08);height:8px;border-radius:4px;overflow:hidden;}
+.confidence-fill{height:100%;background:linear-gradient(90deg,#10b981,#059669);transition:width 1s;}
+
+/* Recommendation */
+.recommendation{background:#fff;border-radius:12px;padding:16px;margin-top:14px;}
+.recommendation h4{color:#92400e;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.rec-row{display:flex;font-size:13px;padding:5px 0;}
+.rec-row .key{font-weight:600;color:#451a03;width:100px;}
+.rec-row .val{color:#1f2937;flex:1;}
+
+.error-msg{background:#fee2e2;color:#991b1b;padding:14px;border-radius:10px;font-size:13px;margin-top:14px;display:none;}
+.error-msg.show{display:block;}
+
+@media(max-width:700px){.sidebar{display:none;}.main{margin-left:0;padding:16px;}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">🌿</div>
+    <div class="brand-name">CropAI</div>
+  </div>
+  <nav class="menu">
+    <button class="menu-item" onclick="goToDashboard('dashboard')"><span class="icon">📊</span>Dashboard</button>
+    <button class="menu-item active"><span class="icon">💧</span>Leaf Scan</button>
+    <button class="menu-item" onclick="goToDashboard('weather')"><span class="icon">⛅</span>Weather</button>
+    <button class="menu-item" onclick="goToDashboard('soil')"><span class="icon">🌱</span>Soil Moisture</button>
+    <button class="menu-item" onclick="goToDashboard('finance')"><span class="icon">💲</span>Finance</button>
+    <button class="menu-item" onclick="goToDashboard('prescription')"><span class="icon">💊</span>Prescription</button>
+    <button class="menu-item" onclick="goToDashboard('history')"><span class="icon">📋</span>History</button>
+  </nav>
+  <div class="user-card">
+    <div class="avatar" id="userAvatar">U</div>
+    <h4 id="userName">User</h4>
+    <p id="userEmail">user@gmail.com</p>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h1 class="page-title">💧 Leaf Scan</h1>
+    <div class="greeting">Hello, <strong id="greetName">User</strong> 👋</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Upload a Leaf Image</div>
+    <div class="card-subtitle">Our AI will detect the plant disease and recommend treatment</div>
+
+    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+      <div class="emoji">📷</div>
+      <div class="title">Click to upload or drag and drop</div>
+      <div class="subtitle">JPG, PNG up to 10MB</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" onchange="previewImage(event)">
+
+    <img id="preview" alt="Preview">
+
+    <button class="btn-primary" id="detectBtn" onclick="detect()" disabled>🔍 Detect Disease</button>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="result" id="result">
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-row"><span class="result-label">🌱 Plant</span><span class="result-value" id="rPlant"></span></div>
+      <div class="result-row"><span class="result-label">🦠 Disease</span><span class="result-value" id="rDisease"></span></div>
+      <div class="result-row"><span class="result-label">💊 Status</span><span class="result-value" id="rStatus"></span></div>
+      <div class="result-row"><span class="result-label">📊 Confidence</span><span class="result-value" id="rConfidence"></span></div>
+      <div class="confidence-bar"><div class="confidence-fill" id="rConfidenceFill" style="width:0;"></div></div>
+      <div class="result-row"><span class="result-label">⚡ Response Time</span><span class="result-value" id="rTime"></span></div>
+
+      <div class="recommendation" id="recommendation" style="display:none;">
+        <h4>💊 Treatment Recommendation</h4>
+        <div class="rec-row"><span class="key">Medicine:</span><span class="val" id="rMedicine"></span></div>
+        <div class="rec-row"><span class="key">Dosage:</span><span class="val" id="rDosage"></span></div>
+        <div class="rec-row"><span class="key">Frequency:</span><span class="val" id="rFrequency"></span></div>
+        <div class="rec-row"><span class="key">Precaution:</span><span class="val" id="rPrecaution"></span></div>
+        <div class="rec-row"><span class="key">Severity:</span><span class="val" id="rSeverity"></span></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// Auth check
+if(sessionStorage.getItem('cropai_loggedIn') !== 'true'){
+  window.location.href = 'login.html';
+}
+
+// Navigate to dashboard with specific section
+function goToDashboard(section){
+  sessionStorage.setItem('cropai_section', section);
+  window.location.href = 'dashboard.html';
+}
+
+const userEmail = sessionStorage.getItem('cropai_email') || 'user@gmail.com';
+const userName = sessionStorage.getItem('cropai_name') || 'User';
+document.getElementById('userName').textContent = userName;
+document.getElementById('userEmail').textContent = userEmail;
+document.getElementById('greetName').textContent = userName.split(' ')[0];
+document.getElementById('userAvatar').textContent = userName.charAt(0).toUpperCase();
+
+let selectedFile = null;
+let imageDataUrl = null;
+
+function previewImage(e){
+  selectedFile = e.target.files[0];
+  if(!selectedFile) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    imageDataUrl = ev.target.result;
+    const preview = document.getElementById('preview');
+    preview.src = imageDataUrl;
+    preview.style.display = 'block';
+    document.getElementById('detectBtn').disabled = false;
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('errorMsg').classList.remove('show');
+  };
+  reader.readAsDataURL(selectedFile);
+}
+
+// Drag and drop
+const uploadArea = document.getElementById('uploadArea');
+['dragover','dragenter'].forEach(ev=>uploadArea.addEventListener(ev,e=>{e.preventDefault();uploadArea.classList.add('dragover');}));
+['dragleave','drop'].forEach(ev=>uploadArea.addEventListener(ev,e=>{e.preventDefault();uploadArea.classList.remove('dragover');}));
+uploadArea.addEventListener('drop',e=>{
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if(file){
+    document.getElementById('fileInput').files = e.dataTransfer.files;
+    previewImage({target:{files:[file]}});
+  }
+});
+
+async function detect(){
+  if(!selectedFile) return;
+
+  const btn = document.getElementById('detectBtn');
+  const errMsg = document.getElementById('errorMsg');
+  errMsg.classList.remove('show');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  btn.textContent = 'Analyzing';
+
+  const formData = new FormData();
+  formData.append('file', selectedFile);
+
+  // Add timeout to prevent hanging
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
+  try {
+    const res = await fetch('http://localhost:8000/predict', {
+      method: 'POST',
+      body: formData,
+      mode: 'cors',
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    if(!res.ok){
+      throw new Error(`Server returned ${res.status}: ${res.statusText}`);
+    }
+
+    const data = await res.json();
+    console.log('Prediction response:', data);
+
+    if(data.status !== 'success'){
+      throw new Error(data.message || 'Prediction failed - status not success');
+    }
+
+    // Apply confidence threshold setting
+    const settings = getUserSettings();
+    const threshold = parseFloat(settings.confThreshold || 80);
+    const confidence = parseFloat(data.confidence);
+
+    if(confidence < threshold){
+      errMsg.textContent = `⚠️ Confidence ${data.confidence} is below your threshold (${threshold}%). Try a clearer image. (Change threshold in Settings → Detection)`;
+      errMsg.classList.add('show');
+      errMsg.style.background = '#fef3c7';
+      errMsg.style.color = '#92400e';
+    } else {
+      showResult(data);
+
+      // Apply auto-save setting
+      if(settings.autoSave !== false){
+        saveToHistory(data);
+      }
+    }
+
+  } catch(err){
+    clearTimeout(timeoutId);
+    console.error('Detection error:', err);
+
+    let errorMessage = '❌ Error: ';
+    if(err.name === 'AbortError'){
+      errorMessage += 'Request timed out (30s). Server may be too slow or stuck.';
+    } else if(err.message.includes('Failed to fetch')){
+      errorMessage += 'Cannot reach API server. Make sure FastAPI is running on port 8000!';
+    } else {
+      errorMessage += err.message;
+    }
+    errorMessage += '\n\nTroubleshooting:\n1. Check FastAPI is running: uvicorn api.main:app --port 8000\n2. Try a smaller image\n3. Check browser console (F12) for details';
+
+    errMsg.textContent = errorMessage;
+    errMsg.style.whiteSpace = 'pre-wrap';
+    errMsg.classList.add('show');
+    errMsg.style.background = '#fee2e2';
+    errMsg.style.color = '#991b1b';
+  }
+
+  btn.classList.remove('loading');
+  btn.disabled = false;
+  btn.textContent = '🔍 Detect Disease';
+}
+
+function getUserSettings(){
+  const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+  return (users[userEmail] && users[userEmail].settings) || {};
+}
+
+function showResult(data){
+  const result = document.getElementById('result');
+  const isHealthy = data.health_status === 'Healthy';
+  const settings = getUserSettings();
+  const showTech = settings.showTech !== false;
+
+  result.className = 'result show ' + (isHealthy ? 'healthy' : 'diseased');
+  document.getElementById('resultTitle').textContent = isHealthy ? '✅ Plant is Healthy!' : '⚠️ Disease Detected!';
+  document.getElementById('rPlant').textContent = data.plant;
+  document.getElementById('rDisease').textContent = data.disease;
+  document.getElementById('rStatus').textContent = data.health_status;
+  document.getElementById('rConfidence').textContent = data.confidence;
+
+  // Hide technical details if user disabled
+  const timeRow = document.getElementById('rTime').closest('.result-row');
+  if(showTech){
+    timeRow.style.display = '';
+    document.getElementById('rTime').textContent = data.response_time || 'N/A';
+  } else {
+    timeRow.style.display = 'none';
+  }
+
+  const conf = parseFloat(data.confidence);
+  setTimeout(()=>{document.getElementById('rConfidenceFill').style.width = conf + '%';}, 100);
+
+  // Show recommendation if diseased
+  const recDiv = document.getElementById('recommendation');
+  if(!isHealthy && data.recommendation){
+    recDiv.style.display = 'block';
+    document.getElementById('rMedicine').textContent = data.recommendation.medicine || 'N/A';
+    document.getElementById('rDosage').textContent = data.recommendation.dosage || 'N/A';
+    document.getElementById('rFrequency').textContent = data.recommendation.frequency || 'N/A';
+    document.getElementById('rPrecaution').textContent = data.recommendation.precaution || 'N/A';
+    document.getElementById('rSeverity').textContent = data.recommendation.severity || 'N/A';
+  } else {
+    recDiv.style.display = 'none';
+  }
+}
+
+function saveToHistory(data){
+  const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+  if(!users[userEmail]) users[userEmail] = {history:[]};
+  if(!users[userEmail].history) users[userEmail].history = [];
+
+  // ═══ GET LOCATION & SAVE TO MONGODB ═══
+  const saveToMongoDB = (lat, lon, locationName) => {
+    fetch('http://localhost:8000/api/predictions/save', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        user_email: userEmail,
+        plant: data.plant || 'Unknown',
+        disease: data.disease || 'Unknown',
+        confidence: data.confidence || '0%',
+        status: (data.health_status || '').toLowerCase().includes('healthy') ? 'healthy' : 'diseased',
+        image_name: 'leaf_scan.jpg',
+        response_time: parseFloat(data.response_time) || 0,
+        latitude: lat,
+        longitude: lon,
+        location: locationName || ''
+      }),
+      signal: AbortSignal.timeout(3000)
+    })
+    .then(r => r.json())
+    .then(result => {
+      console.log('✅ Saved to MongoDB with location:', result);
+    })
+    .catch(err => {
+      console.log('MongoDB save failed (using localStorage only):', err.message);
+    });
+  };
+
+  // Try to get user's GPS location
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        saveToMongoDB(position.coords.latitude, position.coords.longitude, 'GPS');
+      },
+      (err) => {
+        console.log('GPS unavailable, saving without location');
+        saveToMongoDB(null, null, '');
+      },
+      { timeout: 2000, maximumAge: 600000 }
+    );
+  } else {
+    saveToMongoDB(null, null, '');
+  }
+
+  // Resize image for storage (avoid filling localStorage)
+  const img = new Image();
+  img.onload = function(){
+    const canvas = document.createElement('canvas');
+    const max = 200;
+    let w = img.width, h = img.height;
+    if(w > h){if(w > max){h = h * (max/w); w = max;}}
+    else {if(h > max){w = w * (max/h); h = max;}}
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    const thumbnail = canvas.toDataURL('image/jpeg', 0.7);
+
+    users[userEmail].history.push({
+      date: new Date().toISOString(),
+      plant: data.plant,
+      disease: data.disease,
+      healthStatus: data.health_status,
+      confidence: data.confidence,
+      response_time: data.response_time,
+      raw_class: data.raw_class,
+      recommendation: data.recommendation,
+      image: thumbnail
+    });
+
+    // Keep only last 50 entries
+    if(users[userEmail].history.length > 50){
+      users[userEmail].history = users[userEmail].history.slice(-50);
+    }
+
+    try {
+      localStorage.setItem('cropai_users', JSON.stringify(users));
+    } catch(e){
+      // If storage full, remove images from old entries
+      users[userEmail].history.forEach((h,i)=>{if(i < users[userEmail].history.length - 5) delete h.image;});
+      localStorage.setItem('cropai_users', JSON.stringify(users));
+    }
+  };
+  img.src = imageDataUrl;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CropAI | Welcome</title>
+
+<!-- Google Identity Services (Real OAuth) -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<!-- EmailJS for real email OTP -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Inter',sans-serif;}
+body{min-height:100vh;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow-x:hidden;}
+body::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(16,185,129,0.15),transparent);border-radius:50%;animation:float 8s ease-in-out infinite;}
+body::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(5,150,105,0.15),transparent);border-radius:50%;animation:float 8s ease-in-out infinite reverse;}
+@keyframes float{0%,100%{transform:translate(0,0);}50%{transform:translate(50px,30px);}}
+
+.login-wrapper{display:grid;grid-template-columns:1fr 1fr;max-width:1100px;width:100%;background:#fff;border-radius:24px;box-shadow:0 25px 70px rgba(0,0,0,0.15);overflow:hidden;position:relative;z-index:10;}
+
+.brand-side{background:linear-gradient(135deg,#10b981 0%,#059669 50%,#065f46 100%);color:#fff;padding:50px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.brand-side::before{content:'🌿';position:absolute;font-size:300px;opacity:0.08;top:-30px;right:-30px;}
+.brand-side::after{content:'🍃';position:absolute;font-size:200px;opacity:0.08;bottom:-30px;left:-30px;}
+.brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:30px;position:relative;z-index:2;}
+.logo-icon{width:50px;height:50px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;}
+.logo-text{font-size:24px;font-weight:800;}
+.brand-content{position:relative;z-index:2;}
+.brand-title{font-size:36px;font-weight:800;line-height:1.2;margin-bottom:20px;}
+.brand-subtitle{font-size:16px;line-height:1.6;opacity:0.95;margin-bottom:30px;}
+.features-list{display:flex;flex-direction:column;gap:14px;}
+.feature-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,0.12);border-radius:10px;transition:all 0.3s;}
+.feature-item:hover{background:rgba(255,255,255,0.2);transform:translateX(5px);}
+.feature-icon{font-size:22px;}
+.feature-text{font-size:13px;font-weight:600;}
+.brand-footer{position:relative;z-index:2;font-size:12px;opacity:0.8;margin-top:30px;}
+.brand-footer strong{color:#fde68a;}
+
+.form-side{padding:40px;display:flex;flex-direction:column;justify-content:center;position:relative;}
+.form-header{margin-bottom:24px;}
+.form-title{font-size:28px;font-weight:800;color:#111827;margin-bottom:6px;}
+.form-subtitle{font-size:14px;color:#6b7280;}
+
+.auth-tabs{display:flex;background:#f3f4f6;border-radius:12px;padding:4px;margin-bottom:24px;}
+.auth-tab{flex:1;padding:11px;border:none;background:transparent;font-size:14px;font-weight:600;color:#6b7280;cursor:pointer;border-radius:8px;transition:all 0.3s;}
+.auth-tab.active{color:#10b981;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+
+.social-buttons{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.google-btn{width:100%;padding:13px;background:#fff;border:2px solid #e5e7eb;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-size:14px;font-weight:600;color:#374151;transition:all 0.2s;}
+.google-btn:hover{background:#f9fafb;border-color:#d1d5db;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.05);}
+.google-btn svg{width:22px;height:22px;}
+
+.apple-btn{width:100%;padding:13px;background:#000;border:2px solid #000;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;transition:all 0.2s;}
+.apple-btn:hover{background:#1f2937;border-color:#1f2937;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+.apple-btn svg{width:22px;height:22px;}
+
+.divider{display:flex;align-items:center;gap:14px;margin:18px 0;color:#9ca3af;font-size:12px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e5e7eb;}
+
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;}
+.form-input{width:100%;padding:12px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;transition:all 0.2s;background:#fff;outline:none;}
+.form-input:focus{border-color:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.1);}
+.form-input.error{border-color:#ef4444;background:#fef2f2;}
+
+.password-wrap{position:relative;}
+.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6b7280;font-size:18px;}
+
+.strength-meter{display:flex;gap:4px;margin-top:6px;}
+.strength-bar{flex:1;height:4px;background:#e5e7eb;border-radius:2px;transition:background 0.3s;}
+.strength-bar.weak{background:#ef4444;}
+.strength-bar.medium{background:#f59e0b;}
+.strength-bar.strong{background:#10b981;}
+.strength-text{font-size:11px;color:#6b7280;margin-top:4px;font-weight:600;}
+
+.error-msg{font-size:12px;color:#ef4444;margin-top:4px;display:none;}
+.error-msg.show{display:block;}
+
+.submit-btn{width:100%;padding:13px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:8px;box-shadow:0 4px 12px rgba(16,185,129,0.3);}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(16,185,129,0.4);}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+.forgot-link{display:block;text-align:right;font-size:12px;color:#10b981;font-weight:600;margin-top:-8px;margin-bottom:14px;cursor:pointer;background:none;border:none;width:100%;padding:0;}
+.forgot-link:hover{text-decoration:underline;}
+
+.remember-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.checkbox-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.checkbox-wrap input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#10b981;}
+.checkbox-wrap label{font-size:13px;color:#374151;cursor:pointer;}
+
+.form-footer{text-align:center;font-size:13px;color:#6b7280;margin-top:18px;}
+.form-footer a{color:#10b981;font-weight:600;cursor:pointer;background:none;border:none;}
+.form-footer a:hover{text-decoration:underline;}
+
+.form-section{display:none;}
+.form-section.active{display:block;animation:slideIn 0.3s;}
+@keyframes slideIn{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+
+.toast{position:fixed;top:24px;right:24px;background:#10b981;color:#fff;padding:14px 22px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.15);transform:translateX(120%);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);z-index:10000;max-width:350px;}
+.toast.show{transform:translateX(0);}
+.toast.error{background:#ef4444;}
+.toast.warning{background:#f59e0b;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal{background:#fff;border-radius:20px;padding:30px;max-width:420px;width:90%;box-shadow:0 25px 70px rgba(0,0,0,0.25);animation:popIn 0.3s;}
+@keyframes popIn{from{opacity:0;transform:scale(0.9);}to{opacity:1;transform:scale(1);}}
+.modal-header{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.modal-icon{width:50px;height:50px;background:#d1fae5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.modal-title{font-size:20px;font-weight:800;color:#111827;}
+.modal-subtitle{font-size:13px;color:#6b7280;margin-bottom:18px;}
+.modal-step{display:none;}
+.modal-step.active{display:block;}
+.modal-btn-row{display:flex;gap:10px;margin-top:18px;}
+.modal-btn{flex:1;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
+.modal-btn.primary{background:linear-gradient(135deg,#10b981,#059669);color:#fff;}
+.modal-btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,185,129,0.3);}
+.modal-btn.secondary{background:#f3f4f6;color:#374151;}
+.modal-btn.secondary:hover{background:#e5e7eb;}
+
+.otp-container{display:flex;gap:8px;justify-content:center;margin:14px 0;}
+.otp-input{width:48px;height:54px;text-align:center;font-size:22px;font-weight:700;border:2px solid #e5e7eb;border-radius:10px;outline:none;transition:all 0.2s;}
+.otp-input:focus{border-color:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.1);}
+
+.pro-banner{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#78350f;padding:14px 18px;border-radius:12px;margin-bottom:20px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;}
+.pro-banner .crown{font-size:24px;}
+.pro-banner .pro-title{font-weight:800;font-size:14px;color:#451a03;}
+
+.spinner{width:20px;height:20px;border:3px solid #e5e7eb;border-top-color:#10b981;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media(max-width:900px){
+  .login-wrapper{grid-template-columns:1fr;max-width:450px;}
+  .brand-side{padding:30px;text-align:center;}
+  .brand-side .features-list{display:none;}
+  .brand-title{font-size:26px;}
+  .form-side{padding:28px 24px;}
+}
+</style>
+</head>
+<body>
+
+<div class="login-wrapper">
+  <div class="brand-side">
+    <div class="brand-logo">
+      <div class="logo-icon">🌿</div>
+      <div class="logo-text">CropAI</div>
+    </div>
+    <div class="brand-content">
+      <div class="brand-title">Smart Agriculture, Powered by AI</div>
+      <div class="brand-subtitle">Join thousands of farmers using AI to detect crop diseases and grow healthier crops with our Kubernetes-powered platform.</div>
+      <div class="features-list">
+        <div class="feature-item"><span class="feature-icon">🔬</span><span class="feature-text">97.76% accurate disease detection</span></div>
+        <div class="feature-item"><span class="feature-icon">🌍</span><span class="feature-text">8 Indian languages supported</span></div>
+        <div class="feature-item"><span class="feature-icon">🚁</span><span class="feature-text">Drone bulk image processing</span></div>
+        <div class="feature-item"><span class="feature-icon">🔮</span><span class="feature-text">AI-powered disease forecasting</span></div>
+        <div class="feature-item"><span class="feature-icon">🎙️</span><span class="feature-text">Voice assistant for farmers</span></div>
+      </div>
+    </div>
+    <div class="brand-footer">🏆 <strong>Trusted by 10,000+ farmers</strong> · 🇮🇳 Made in India · 🌱 Sustainable Agriculture</div>
+  </div>
+
+  <div class="form-side">
+    <div class="form-header">
+      <div class="form-title" id="formTitle">Welcome Back!</div>
+      <div class="form-subtitle" id="formSubtitle">Sign in to continue your farming journey</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <div class="social-buttons">
+      <button class="google-btn" onclick="signInWithGoogle()">
+        <svg viewBox="0 0 24 24">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <button class="apple-btn" onclick="signInWithApple()">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+        </svg>
+        Continue with Apple
+      </button>
+    </div>
+
+    <div class="divider">OR USE EMAIL</div>
+
+    <div class="form-section active" id="loginSection">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="loginEmail" placeholder="you@gmail.com" autocomplete="email">
+        <div class="error-msg" id="loginEmailErr"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-wrap">
+          <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" autocomplete="current-password">
+          <button type="button" class="password-toggle" onclick="togglePassword('loginPassword',this)">👁️</button>
+        </div>
+        <div class="error-msg" id="loginPassErr"></div>
+      </div>
+      <button class="forgot-link" onclick="openForgotPassword()">Forgot Password?</button>
+      <div class="remember-row">
+        <div class="checkbox-wrap">
+          <input type="checkbox" id="rememberMe" checked>
+          <label for="rememberMe">Remember me for 30 days</label>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="doLogin()" id="loginBtn">🚀 Sign In</button>
+      <div class="form-footer">New to CropAI? <a onclick="switchTab('signup')">Create an account</a></div>
+    </div>
+
+    <div class="form-section" id="signupSection">
+      <div class="pro-banner">
+        <span class="crown">💎</span>
+        <div>
+          <div class="pro-title">Get 7 days of Pro FREE!</div>
+          <div>Unlock GPT-4 chatbot, drone scan, satellite view & more</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" id="signupName" placeholder="John Doe" autocomplete="name">
+        <div class="error-msg" id="signupNameErr"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="signupEmail" placeholder="you@gmail.com" autocomplete="email" onblur="checkEmailAvailability()">
+        <div class="error-msg" id="signupEmailErr"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number <span style="color:#9ca3af;font-weight:400;">(Optional)</span></label>
+        <input type="tel" class="form-input" id="signupPhone" placeholder="+91 9876543210" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-wrap">
+          <input type="password" class="form-input" id="signupPassword" placeholder="Min 6 characters" autocomplete="new-password" oninput="checkPasswordStrength()">
+          <button type="button" class="password-toggle" onclick="togglePassword('signupPassword',this)">👁️</button>
+        </div>
+        <div class="strength-meter">
+          <div class="strength-bar" id="bar1"></div>
+          <div class="strength-bar" id="bar2"></div>
+          <div class="strength-bar" id="bar3"></div>
+          <div class="strength-bar" id="bar4"></div>
+        </div>
+        <div class="strength-text" id="strengthText">Password strength</div>
+        <div class="error-msg" id="signupPassErr"></div>
+      </div>
+      <div class="remember-row">
+        <div class="checkbox-wrap">
+          <input type="checkbox" id="agreeTerms">
+          <label for="agreeTerms" style="font-size:12px;">I agree to <a style="color:#10b981;cursor:pointer;">Terms</a> & <a style="color:#10b981;cursor:pointer;">Privacy</a></label>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="doSignup()" id="signupBtn">🌟 Create Account</button>
+      <div class="form-footer">Already have an account? <a onclick="switchTab('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal">
+    <div class="modal-step active" id="forgotStep1">
+      <div class="modal-header">
+        <div class="modal-icon">🔑</div>
+        <div><div class="modal-title">Reset Password</div></div>
+      </div>
+      <div class="modal-subtitle">Enter your registered email. We'll send you a 6-digit OTP to reset your password.</div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="forgotEmail" placeholder="you@gmail.com">
+        <div class="error-msg" id="forgotEmailErr"></div>
+      </div>
+      <div class="modal-btn-row">
+        <button class="modal-btn secondary" onclick="closeForgotPassword()">Cancel</button>
+        <button class="modal-btn primary" onclick="sendOTP()">📧 Send OTP</button>
+      </div>
+    </div>
+
+    <div class="modal-step" id="forgotStep2">
+      <div class="modal-header">
+        <div class="modal-icon">📧</div>
+        <div><div class="modal-title">Verify OTP</div></div>
+      </div>
+      <div class="modal-subtitle">We've sent a 6-digit OTP to <strong id="otpEmailDisplay"></strong>. Please enter it below.</div>
+      <div class="otp-container" id="otpInputs">
+        <input type="text" class="otp-input" maxlength="1" data-index="0">
+        <input type="text" class="otp-input" maxlength="1" data-index="1">
+        <input type="text" class="otp-input" maxlength="1" data-index="2">
+        <input type="text" class="otp-input" maxlength="1" data-index="3">
+        <input type="text" class="otp-input" maxlength="1" data-index="4">
+        <input type="text" class="otp-input" maxlength="1" data-index="5">
+      </div>
+      <div style="text-align:center;font-size:12px;color:#6b7280;margin:10px 0;">
+        Demo OTP: <strong style="color:#10b981;font-size:14px;" id="demoOtpDisplay"></strong>
+        <br>(In production, this would be sent via email)
+      </div>
+      <div class="error-msg" id="otpErr"></div>
+      <div class="modal-btn-row">
+        <button class="modal-btn secondary" onclick="goBackStep()">Back</button>
+        <button class="modal-btn primary" onclick="verifyOTP()">✓ Verify OTP</button>
+      </div>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:#6b7280;">
+        Didn't receive? <a onclick="resendOTP()" style="color:#10b981;cursor:pointer;font-weight:600;">Resend OTP</a>
+      </div>
+    </div>
+
+    <div class="modal-step" id="forgotStep3">
+      <div class="modal-header">
+        <div class="modal-icon">🔒</div>
+        <div><div class="modal-title">New Password</div></div>
+      </div>
+      <div class="modal-subtitle">Create a new password for your account.</div>
+      <div class="form-group">
+        <label class="form-label">New Password</label>
+        <div class="password-wrap">
+          <input type="password" class="form-input" id="newPassword" placeholder="Min 6 characters">
+          <button type="button" class="password-toggle" onclick="togglePassword('newPassword',this)">👁️</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm New Password</label>
+        <input type="password" class="form-input" id="confirmPassword" placeholder="Re-enter password">
+        <div class="error-msg" id="confirmPassErr"></div>
+      </div>
+      <div class="modal-btn-row">
+        <button class="modal-btn secondary" onclick="goBackStep()">Back</button>
+        <button class="modal-btn primary" onclick="resetPassword()">✓ Reset Password</button>
+      </div>
+    </div>
+
+    <div class="modal-step" id="forgotStep4">
+      <div style="text-align:center;padding:20px 0;">
+        <div style="font-size:64px;margin-bottom:14px;">✅</div>
+        <div class="modal-title" style="text-align:center;margin-bottom:8px;">Password Reset!</div>
+        <div class="modal-subtitle" style="text-align:center;">Your password has been successfully reset. You can now log in with your new password.</div>
+      </div>
+      <button class="modal-btn primary" style="width:100%;margin-top:10px;" onclick="closeForgotPassword()">🚀 Continue to Login</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentTab = 'login';
+let currentOTP = '';
+let forgotEmail = '';
+let currentStep = 1;
+
+// ═══════════════ REAL GOOGLE SIGN-IN ═══════════════
+const GOOGLE_CLIENT_ID = '926645116264-2ri978k7h3jbbjt93p4f15nf50embs15.apps.googleusercontent.com';
+
+// EmailJS Configuration (REAL credentials)
+const EMAILJS_PUBLIC_KEY = 'YZdT-Fsdv6qbM8Bq9';
+const EMAILJS_SERVICE_ID = 'service_07ojvjo';
+const EMAILJS_TEMPLATE_ID = 'template_wt2v0et';
+let emailjsConfigured = false;
+
+// Initialize Google Sign-In on page load
+window.addEventListener('load', () => {
+  const remembered = localStorage.getItem('cropai_remember_email');
+  if(remembered) document.getElementById('loginEmail').value = remembered;
+  setupOTPInputs();
+
+  // Initialize EmailJS (will work once you add credentials)
+  try {
+    if(typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== 'YOUR_EMAILJS_PUBLIC_KEY'){
+      emailjs.init({publicKey: EMAILJS_PUBLIC_KEY});
+      emailjsConfigured = true;
+      console.log('✅ EmailJS configured');
+    } else {
+      console.log('⚠️ EmailJS not yet configured - using demo OTP');
+    }
+  } catch(e){
+    console.log('EmailJS init error:', e);
+  }
+
+  // Initialize Google Sign-In
+  initGoogleSignIn();
+});
+
+function initGoogleSignIn(){
+  if(typeof google === 'undefined'){
+    console.log('Google Identity Services not loaded yet, retrying...');
+    setTimeout(initGoogleSignIn, 500);
+    return;
+  }
+
+  try {
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleResponse,
+      auto_select: false,
+      cancel_on_tap_outside: true
+    });
+    console.log('✅ Google Sign-In initialized');
+  } catch(e){
+    console.error('Google init error:', e);
+  }
+}
+
+function signInWithGoogle(){
+  if(typeof google === 'undefined' || !GOOGLE_CLIENT_ID){
+    showToast('⚠️ Google Sign-In not loaded. Check internet.', 'error');
+    return;
+  }
+
+  showToast('🔐 Opening Google Sign-In...');
+
+  // Use Google One Tap / Popup
+  google.accounts.id.prompt((notification) => {
+    if(notification.isNotDisplayed() || notification.isSkippedMoment()){
+      // Fallback: Use the renderButton approach
+      console.log('One Tap not displayed, trying alternative method');
+      showGoogleButton();
+    }
+  });
+}
+
+function showGoogleButton(){
+  // Create temporary div for Google button
+  let tempDiv = document.getElementById('googleSignInDiv');
+  if(!tempDiv){
+    tempDiv = document.createElement('div');
+    tempDiv.id = 'googleSignInDiv';
+    tempDiv.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:99999;background:#fff;padding:30px;border-radius:14px;box-shadow:0 25px 70px rgba(0,0,0,0.3);';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.innerHTML = '✕';
+    closeBtn.style.cssText = 'position:absolute;top:10px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:#6b7280;';
+    closeBtn.onclick = () => tempDiv.remove();
+    tempDiv.appendChild(closeBtn);
+
+    const title = document.createElement('h3');
+    title.textContent = 'Sign in with Google';
+    title.style.cssText = 'margin-bottom:14px;color:#111827;text-align:center;';
+    tempDiv.appendChild(title);
+
+    const buttonDiv = document.createElement('div');
+    buttonDiv.id = 'gsi-button-render';
+    tempDiv.appendChild(buttonDiv);
+
+    document.body.appendChild(tempDiv);
+
+    google.accounts.id.renderButton(
+      document.getElementById('gsi-button-render'),
+      { theme: 'filled_blue', size: 'large', width: 280 }
+    );
+  }
+}
+
+async function handleGoogleResponse(response){
+  console.log('Google response received:', response);
+
+  // Remove popup if exists
+  const popup = document.getElementById('googleSignInDiv');
+  if(popup) popup.remove();
+
+  // Decode the JWT token to get user info
+  try {
+    const payload = JSON.parse(atob(response.credential.split('.')[1]));
+    console.log('Google user:', payload);
+
+    const email = payload.email.toLowerCase();
+    const name = payload.name || payload.given_name || 'Google User';
+    const picture = payload.picture || '';
+    const emailVerified = payload.email_verified;
+
+    if(!emailVerified){
+      showToast('⚠️ Email not verified by Google', 'warning');
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+
+    const proTrialEnd = new Date();
+    proTrialEnd.setDate(proTrialEnd.getDate() + 7);
+
+    const userData = {
+      name: name,
+      email: email,
+      phone: '',
+      password: btoa('google-oauth-' + Date.now()),
+      authMethod: 'google',
+      avatar: picture || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=10b981&color=fff',
+      isPro: true,
+      proPlan: 'trial',
+      proTrialEnd: proTrialEnd.toISOString()
+    };
+
+    // Try MongoDB first
+    const apiAvailable = await isAPIAvailable();
+    let savedToMongoDB = false;
+
+    if(apiAvailable){
+      try {
+        const response = await fetch(API_URL + '/api/users/google-signin', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(userData)
+        });
+        const data = await response.json();
+        console.log('Google MongoDB response:', data);
+        if(data.status === 'success'){
+          savedToMongoDB = true;
+          if(data.isNew){
+            showToast('🎉 Welcome ' + name + '! Saved to MongoDB! Pro trial activated!');
+          } else {
+            showToast('✅ Welcome back, ' + name + '! (MongoDB)');
+          }
+        }
+      } catch(err){
+        console.error('Google MongoDB error:', err);
+      }
+    }
+
+    // Cache in localStorage
+    if(!users[email]){
+      users[email] = {
+        ...userData,
+        createdAt: new Date().toISOString(),
+        lastLogin: new Date().toISOString(),
+        googleId: payload.sub,
+        emailVerified: true,
+        history: [],
+        settings: {}
+      };
+      if(!savedToMongoDB) showToast('🎉 Welcome ' + name + '! Pro trial activated! (offline)');
+    } else {
+      users[email].lastLogin = new Date().toISOString();
+      users[email].avatar = picture || users[email].avatar;
+      if(!savedToMongoDB) showToast('✅ Welcome back, ' + name + '! (offline)');
+    }
+
+    localStorage.setItem('cropai_users', JSON.stringify(users));
+    sessionStorage.setItem('cropai_current_user', email);
+    sessionStorage.setItem('cropai_loggedIn', 'true');
+    sessionStorage.setItem('cropai_email', email);
+    sessionStorage.setItem('cropai_name', users[email].name);
+
+    setTimeout(() => window.location.href = 'dashboard.html', 1500);
+
+  } catch(e){
+    console.error('Google sign-in error:', e);
+    showToast('❌ Google Sign-In failed. Please try again.', 'error');
+  }
+}
+
+function showToast(msg, type = 'success'){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast ' + type + ' show';
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+  document.getElementById('loginSection').classList.toggle('active', tab === 'login');
+  document.getElementById('signupSection').classList.toggle('active', tab === 'signup');
+  if(tab === 'login'){
+    document.getElementById('formTitle').textContent = 'Welcome Back!';
+    document.getElementById('formSubtitle').textContent = 'Sign in to continue your farming journey';
+  } else {
+    document.getElementById('formTitle').textContent = 'Join CropAI Today';
+    document.getElementById('formSubtitle').textContent = 'Create your account and get 7 days Pro free!';
+  }
+}
+
+function togglePassword(id, btn){
+  const input = document.getElementById(id);
+  if(input.type === 'password'){input.type = 'text'; btn.textContent = '🙈';}
+  else {input.type = 'password'; btn.textContent = '👁️';}
+}
+
+function checkPasswordStrength(){
+  const pwd = document.getElementById('signupPassword').value;
+  const bars = [document.getElementById('bar1'),document.getElementById('bar2'),document.getElementById('bar3'),document.getElementById('bar4')];
+  const text = document.getElementById('strengthText');
+  bars.forEach(b => b.className = 'strength-bar');
+  if(pwd.length === 0){text.textContent = 'Password strength'; text.style.color = '#6b7280'; return;}
+  let strength = 0;
+  if(pwd.length >= 6) strength++;
+  if(pwd.length >= 10) strength++;
+  if(/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) strength++;
+  if(/[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) strength++;
+  const labels = ['Weak', 'Weak', 'Medium', 'Strong', 'Very Strong'];
+  const labelColors = ['#ef4444', '#ef4444', '#f59e0b', '#10b981', '#10b981'];
+  for(let i = 0; i < strength; i++){
+    bars[i].classList.add(strength <= 1 ? 'weak' : strength === 2 ? 'medium' : 'strong');
+  }
+  text.textContent = `Strength: ${labels[strength]}`;
+  text.style.color = labelColors[strength];
+}
+
+function isValidEmail(email){return /^[^\s@]+@gmail\.com$/i.test(email);}
+
+function checkEmailAvailability(){
+  const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const errEl = document.getElementById('signupEmailErr');
+  if(!email) return;
+  if(!isValidEmail(email)){errEl.textContent = '⚠️ Please use a valid @gmail.com email'; errEl.classList.add('show'); return false;}
+  const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+  if(users[email]){errEl.textContent = '⚠️ This email is already registered'; errEl.classList.add('show'); return false;}
+  errEl.classList.remove('show'); return true;
+}
+
+// ═══════════════ API CONFIGURATION ═══════════════
+const API_URL = 'http://localhost:8000';
+
+// Helper: Check if API is available
+async function isAPIAvailable(){
+  try {
+    const res = await fetch(API_URL + '/health', {method:'GET', signal: AbortSignal.timeout(2000)});
+    return res.ok;
+  } catch(e){
+    return false;
+  }
+}
+
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  const remember = document.getElementById('rememberMe').checked;
+  document.getElementById('loginEmailErr').classList.remove('show');
+  document.getElementById('loginPassErr').classList.remove('show');
+  if(!email){document.getElementById('loginEmailErr').textContent = '⚠️ Email is required'; document.getElementById('loginEmailErr').classList.add('show'); return;}
+  if(!isValidEmail(email)){document.getElementById('loginEmailErr').textContent = '⚠️ Please use a valid @gmail.com email'; document.getElementById('loginEmailErr').classList.add('show'); return;}
+  if(!password){document.getElementById('loginPassErr').textContent = '⚠️ Password is required'; document.getElementById('loginPassErr').classList.add('show'); return;}
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Signing in...';
+
+  // Try MongoDB API first
+  const apiAvailable = await isAPIAvailable();
+  console.log('API available:', apiAvailable);
+
+  if(apiAvailable){
+    // ═══ MONGODB LOGIN ═══
+    try {
+      const response = await fetch(API_URL + '/api/users/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          email: email,
+          password: btoa(password)  // base64 encode to match storage
+        })
+      });
+
+      const data = await response.json();
+      console.log('Login API response:', data);
+
+      if(data.status === 'success' && data.user){
+        // Save session
+        if(remember) localStorage.setItem('cropai_remember_email', email);
+        sessionStorage.setItem('cropai_current_user', email);
+        sessionStorage.setItem('cropai_loggedIn', 'true');
+        sessionStorage.setItem('cropai_email', email);
+        sessionStorage.setItem('cropai_name', data.user.name);
+
+        // Cache user data in localStorage for offline access
+        const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+        users[email] = data.user;
+        localStorage.setItem('cropai_users', JSON.stringify(users));
+
+        showToast('✅ Welcome back, ' + data.user.name + '! (MongoDB)');
+        console.log('✅ MongoDB login successful!');
+
+        setTimeout(() => window.location.href = 'dashboard.html', 1200);
+        return;
+      } else {
+        // API said invalid - show error
+        document.getElementById('loginPassErr').textContent = '⚠️ ' + (data.message || 'Invalid credentials');
+        document.getElementById('loginPassErr').classList.add('show');
+        btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+        return;
+      }
+    } catch(err){
+      console.error('API login error, falling back to localStorage:', err);
+      // Fall through to localStorage
+    }
+  }
+
+  // ═══ FALLBACK: localStorage LOGIN ═══
+  setTimeout(() => {
+    try {
+      const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+      const user = users[email];
+
+      if(!user){
+        document.getElementById('loginEmailErr').textContent = '⚠️ No account found. Please Sign Up first.';
+        document.getElementById('loginEmailErr').classList.add('show');
+        btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+        showToast('❌ Account not found. Please sign up first!', 'error');
+        return;
+      }
+
+      const decodedPwd = atob(user.password);
+      if(decodedPwd !== password){
+        document.getElementById('loginPassErr').textContent = '⚠️ Incorrect password';
+        document.getElementById('loginPassErr').classList.add('show');
+        btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+        showToast('❌ Incorrect password!', 'error');
+        return;
+      }
+
+      if(remember) localStorage.setItem('cropai_remember_email', email);
+      sessionStorage.setItem('cropai_current_user', email);
+      sessionStorage.setItem('cropai_loggedIn', 'true');
+      sessionStorage.setItem('cropai_email', email);
+      sessionStorage.setItem('cropai_name', user.name);
+      user.lastLogin = new Date().toISOString();
+      users[email] = user;
+      localStorage.setItem('cropai_users', JSON.stringify(users));
+
+      const userName = user.name || email.split('@')[0] || 'User';
+      showToast('✅ Welcome back, ' + userName + '! (offline mode)');
+      setTimeout(() => window.location.href = 'dashboard.html', 1200);
+
+    } catch(err){
+      console.error('Login error:', err);
+      showToast('❌ Login error: ' + err.message, 'error');
+      btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+    }
+  }, 800);
+}
+
+async function doSignup(){
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('signupPhone').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const agreeTerms = document.getElementById('agreeTerms').checked;
+  document.querySelectorAll('.error-msg').forEach(e => e.classList.remove('show'));
+  if(!name){document.getElementById('signupNameErr').textContent = '⚠️ Name is required'; document.getElementById('signupNameErr').classList.add('show'); return;}
+  if(!email || !isValidEmail(email)){document.getElementById('signupEmailErr').textContent = '⚠️ Please use a valid @gmail.com email'; document.getElementById('signupEmailErr').classList.add('show'); return;}
+  if(!password || password.length < 6){document.getElementById('signupPassErr').textContent = '⚠️ Password must be at least 6 characters'; document.getElementById('signupPassErr').classList.add('show'); return;}
+  if(!agreeTerms){showToast('⚠️ Please agree to Terms & Privacy', 'warning'); return;}
+
+  const btn = document.getElementById('signupBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Creating account...';
+
+  const proTrialEnd = new Date();
+  proTrialEnd.setDate(proTrialEnd.getDate() + 7);
+
+  const userData = {
+    name: name,
+    email: email,
+    phone: phone,
+    password: btoa(password),
+    authMethod: 'email',
+    isPro: true,
+    proPlan: 'trial',
+    proTrialEnd: proTrialEnd.toISOString()
+  };
+
+  // Try MongoDB API first
+  const apiAvailable = await isAPIAvailable();
+  console.log('API available for signup:', apiAvailable);
+
+  if(apiAvailable){
+    try {
+      const response = await fetch(API_URL + '/api/users/signup', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(userData)
+      });
+
+      const data = await response.json().catch(() => ({status: 'error'}));  // [DB FIX] a non-JSON error page counts as a server error, not as 'offline'
+      console.log('Signup API response:', data);
+
+      if(data.status === 'success'){
+        // Cache in localStorage too
+        const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+        users[email] = userData;
+        localStorage.setItem('cropai_users', JSON.stringify(users));
+
+        sessionStorage.setItem('cropai_current_user', email);
+        sessionStorage.setItem('cropai_loggedIn', 'true');
+        sessionStorage.setItem('cropai_email', email);
+        sessionStorage.setItem('cropai_name', name);
+
+        showToast('🎉 Welcome to CropAI! Saved to MongoDB! 7-day Pro trial activated!');
+        setTimeout(() => window.location.href = 'dashboard.html', 1500);
+        return;
+      } else if(data.message && data.message.includes('exists')){
+        document.getElementById('signupEmailErr').textContent = '⚠️ This email is already registered. Please sign in.';
+        document.getElementById('signupEmailErr').classList.add('show');
+        btn.disabled = false; btn.innerHTML = '🌟 Create Account';
+        return;
+      } else {
+        // [DB FIX] The server answered but could not save (e.g. database down, HTTP 503): show the error and do NOT create an offline account
+        showToast('❌ Could not save your account to the server. Please try again.', 'error');
+        btn.disabled = false; btn.innerHTML = '🌟 Create Account';
+        return;
+      }
+    } catch(err){
+      console.error('API signup error, falling back:', err);
+    }
+  }
+
+  // Fallback: localStorage signup
+  setTimeout(() => {
+    const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+    if(users[email]){
+      document.getElementById('signupEmailErr').textContent = '⚠️ This email is already registered.';
+      document.getElementById('signupEmailErr').classList.add('show');
+      btn.disabled = false; btn.innerHTML = '🌟 Create Account';
+      return;
+    }
+    users[email] = {
+      name: name, email: email, phone: phone, password: btoa(password),
+      createdAt: new Date().toISOString(), lastLogin: new Date().toISOString(),
+      isPro: true, proTrialEnd: proTrialEnd.toISOString(), proPlan: 'trial',
+      authMethod: 'email', history: [], settings: {}
+    };
+    localStorage.setItem('cropai_users', JSON.stringify(users));
+    sessionStorage.setItem('cropai_current_user', email);
+    sessionStorage.setItem('cropai_loggedIn', 'true');
+    sessionStorage.setItem('cropai_email', email);
+    sessionStorage.setItem('cropai_name', name);
+    // [DB FIX] Only reached when the server is completely unreachable: say clearly that nothing was saved to the database
+    showToast('⚠️ Server not reachable: account saved on THIS DEVICE ONLY, not in the database.', 'warning');
+    setTimeout(() => window.location.href = 'dashboard.html', 3500);
+  }, 1200);
+}
+
+function signInWithApple(){
+  showToast('🍎 Opening Apple Sign-In...');
+  setTimeout(() => {
+    // Apple ID can use any email (Apple supports private relay too)
+    const userEmail = prompt('Enter your Apple ID email for demo:\n(In production, Apple Sign-In popup would open)\n\nNote: Apple allows hiding your email with @privaterelay.appleid.com', 'yourname@gmail.com');
+    if(!userEmail) {showToast('⚠️ Cancelled', 'warning'); return;}
+
+    // Apple allows non-Gmail emails too (icloud.com, privaterelay, etc.)
+    const appleEmailRegex = /^[^\s@]+@(gmail\.com|icloud\.com|privaterelay\.appleid\.com|me\.com|mac\.com)$/i;
+    if(!appleEmailRegex.test(userEmail.toLowerCase())){
+      showToast('⚠️ Please use Gmail, iCloud, or Apple private email', 'warning');
+      return;
+    }
+
+    const userName = prompt('Enter your name:\n(Apple shows this in the sign-in popup)', 'Your Name') || 'Apple User';
+    const email = userEmail.toLowerCase();
+    const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+
+    if(!users[email]){
+      const proTrialEnd = new Date();
+      proTrialEnd.setDate(proTrialEnd.getDate() + 7);
+      users[email] = {
+        name: userName,
+        email: email,
+        phone: '',
+        password: btoa('apple-id-' + Date.now()),
+        createdAt: new Date().toISOString(),
+        lastLogin: new Date().toISOString(),
+        isPro: true,
+        proTrialEnd: proTrialEnd.toISOString(),
+        proPlan: 'trial',
+        authMethod: 'apple',
+        avatar: 'https://ui-avatars.com/api/?name=' + encodeURIComponent(userName) + '&background=000&color=fff',
+        appleIdProtected: email.includes('privaterelay.appleid.com'),
+        history: [],
+        settings: {}
+      };
+      showToast('🍎 Welcome to CropAI! Signed up with Apple ID! Pro trial activated!');
+    } else {
+      users[email].lastLogin = new Date().toISOString();
+      showToast('✅ Signed in with Apple ID!');
+    }
+
+    localStorage.setItem('cropai_users', JSON.stringify(users));
+    sessionStorage.setItem('cropai_current_user', email);
+    sessionStorage.setItem('cropai_loggedIn', 'true');
+    sessionStorage.setItem('cropai_email', email);
+    sessionStorage.setItem('cropai_name', users[email].name);
+    setTimeout(() => window.location.href = 'dashboard.html', 1500);
+  }, 800);
+}
+
+function openForgotPassword(){
+  document.getElementById('forgotModal').classList.add('show');
+  currentStep = 1; showForgotStep(1);
+  document.getElementById('forgotEmail').value = document.getElementById('loginEmail').value || '';
+}
+
+function closeForgotPassword(){
+  document.getElementById('forgotModal').classList.remove('show');
+  currentStep = 1; showForgotStep(1);
+  document.getElementById('forgotEmail').value = '';
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmPassword').value = '';
+  document.querySelectorAll('.otp-input').forEach(i => i.value = '');
+  document.querySelectorAll('.error-msg').forEach(e => e.classList.remove('show'));
+}
+
+function showForgotStep(step){
+  for(let i = 1; i <= 4; i++){
+    document.getElementById('forgotStep' + i).classList.toggle('active', i === step);
+  }
+  currentStep = step;
+}
+
+function goBackStep(){if(currentStep > 1) showForgotStep(currentStep - 1);}
+
+function sendOTP(){
+  const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+  const errEl = document.getElementById('forgotEmailErr');
+  errEl.classList.remove('show');
+  if(!email || !isValidEmail(email)){errEl.textContent = '⚠️ Please enter a valid @gmail.com email'; errEl.classList.add('show'); return;}
+  const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+  if(!users[email]){errEl.textContent = '⚠️ No account found with this email. Please sign up first.'; errEl.classList.add('show'); return;}
+
+  // Generate OTP
+  currentOTP = Math.floor(100000 + Math.random() * 900000).toString();
+  forgotEmail = email;
+  document.getElementById('otpEmailDisplay').textContent = email;
+
+  // Try to send real email via EmailJS
+  if(emailjsConfigured && typeof emailjs !== 'undefined'){
+    // REAL EMAIL via EmailJS
+    showToast('📧 Sending OTP to your email...');
+
+    // Calculate expiry time
+    const expiryTime = new Date();
+    expiryTime.setMinutes(expiryTime.getMinutes() + 15);
+    const timeStr = expiryTime.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+    const templateParams = {
+      to_email: email,
+      to_name: users[email].name || 'User',
+      passcode: currentOTP,
+      otp_code: currentOTP,
+      time: timeStr,
+      email: email
+    };
+
+    console.log('Sending email with params:', templateParams);
+
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+      .then((response) => {
+        console.log('✅ Email sent!', response.status, response.text);
+        document.getElementById('demoOtpDisplay').textContent = '✅ Sent to your email!';
+        document.getElementById('demoOtpDisplay').style.color = '#10b981';
+        showToast('✅ OTP sent! Check your email inbox.');
+        showForgotStep(2);
+        setTimeout(() => document.querySelector('.otp-input[data-index="0"]').focus(), 300);
+      }, (error) => {
+        console.error('❌ Email error:', error);
+        // Fallback to demo mode if email fails
+        document.getElementById('demoOtpDisplay').textContent = currentOTP;
+        document.getElementById('demoOtpDisplay').style.color = '#10b981';
+        showToast('⚠️ Email failed - OTP shown below for demo', 'warning');
+        showForgotStep(2);
+        setTimeout(() => document.querySelector('.otp-input[data-index="0"]').focus(), 300);
+      });
+  } else {
+    // Demo mode (until EmailJS is configured)
+    document.getElementById('demoOtpDisplay').textContent = currentOTP;
+    document.getElementById('demoOtpDisplay').style.color = '#10b981';
+    console.log('OTP for ' + email + ': ' + currentOTP);
+    showToast('📧 OTP sent! (Demo mode - shown on screen)');
+    showForgotStep(2);
+    setTimeout(() => document.querySelector('.otp-input[data-index="0"]').focus(), 300);
+  }
+}
+
+function setupOTPInputs(){
+  const inputs = document.querySelectorAll('.otp-input');
+  inputs.forEach((input, idx) => {
+    input.addEventListener('input', (e) => {
+      const value = e.target.value;
+      if(value.length === 1 && idx < inputs.length - 1) inputs[idx + 1].focus();
+    });
+    input.addEventListener('keydown', (e) => {
+      if(e.key === 'Backspace' && !input.value && idx > 0) inputs[idx - 1].focus();
+    });
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData('text');
+      const digits = paste.replace(/\D/g, '').slice(0, 6).split('');
+      digits.forEach((d, i) => { if(inputs[i]) inputs[i].value = d; });
+      if(digits.length === 6) inputs[5].focus();
+      else inputs[Math.min(digits.length, 5)].focus();
+    });
+  });
+}
+
+function verifyOTP(){
+  const inputs = document.querySelectorAll('.otp-input');
+  const enteredOTP = Array.from(inputs).map(i => i.value).join('');
+  const errEl = document.getElementById('otpErr');
+  errEl.classList.remove('show');
+  if(enteredOTP.length !== 6){errEl.textContent = '⚠️ Please enter all 6 digits'; errEl.classList.add('show'); return;}
+  if(enteredOTP !== currentOTP){errEl.textContent = '⚠️ Invalid OTP. Please try again.'; errEl.classList.add('show'); return;}
+  showToast('✅ OTP verified!');
+  showForgotStep(3);
+}
+
+function resendOTP(){
+  currentOTP = Math.floor(100000 + Math.random() * 900000).toString();
+  document.querySelectorAll('.otp-input').forEach(i => i.value = '');
+
+  if(emailjsConfigured && typeof emailjs !== 'undefined'){
+    showToast('📧 Resending OTP...');
+    const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+    const expiryTime = new Date();
+    expiryTime.setMinutes(expiryTime.getMinutes() + 15);
+    const timeStr = expiryTime.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: forgotEmail,
+      to_name: users[forgotEmail]?.name || 'User',
+      passcode: currentOTP,
+      otp_code: currentOTP,
+      time: timeStr,
+      email: forgotEmail
+    }).then(() => {
+      document.getElementById('demoOtpDisplay').textContent = '✅ Sent to your email!';
+      showToast('✅ New OTP sent to your email!');
+    }).catch((err) => {
+      console.error('Resend error:', err);
+      document.getElementById('demoOtpDisplay').textContent = currentOTP;
+      showToast('⚠️ Email failed - using demo OTP', 'warning');
+    });
+  } else {
+    document.getElementById('demoOtpDisplay').textContent = currentOTP;
+    console.log('New OTP for ' + forgotEmail + ': ' + currentOTP);
+    showToast('📧 New OTP sent! (Demo mode)');
+  }
+  document.querySelector('.otp-input[data-index="0"]').focus();
+}
+
+function resetPassword(){
+  const newPwd = document.getElementById('newPassword').value;
+  const confirmPwd = document.getElementById('confirmPassword').value;
+  const errEl = document.getElementById('confirmPassErr');
+  errEl.classList.remove('show');
+  if(newPwd.length < 6){errEl.textContent = '⚠️ Password must be at least 6 characters'; errEl.classList.add('show'); return;}
+  if(newPwd !== confirmPwd){errEl.textContent = '⚠️ Passwords do not match'; errEl.classList.add('show'); return;}
+  const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+  if(users[forgotEmail]){
+    users[forgotEmail].password = btoa(newPwd);
+    users[forgotEmail].lastPasswordReset = new Date().toISOString();
+    localStorage.setItem('cropai_users', JSON.stringify(users));
+  }
+  showForgotStep(4);
+}
+
+document.getElementById('loginPassword').addEventListener('keypress', (e) => { if(e.key === 'Enter') doLogin(); });
+document.getElementById('signupPassword').addEventListener('keypress', (e) => { if(e.key === 'Enter') doSignup(); });
+document.getElementById('forgotEmail').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendOTP(); });
+</script>
+
+</body>
+</html>
