@@ -256,7 +256,7 @@
   z-index: -1;
   border-radius: var(--radius-md);
   background: var(--pb-error, var(--coral));
-  animation: m-flash 420ms linear both;
+  animation: m-flash var(--dur-slow) linear both;
 }
 @keyframes m-flash { 0% { opacity: 0; } 15%, 60% { opacity: 1; } 100% { opacity: 0; } }
 

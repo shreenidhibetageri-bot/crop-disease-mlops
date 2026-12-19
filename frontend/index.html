@@ -65,7 +65,7 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
 .conf-value{font-family:var(--font-mono);font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;}
 .conf-row span:last-child{color:var(--text-muted);font-size:var(--text-small);}
 .ui-v2 .confidence-bar{height:14px;margin-top:var(--space-3);background:var(--paper-2);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);}
-.confidence-fill{height:100%;background:var(--coral);transition:width var(--dur-slow) var(--ease-out);}
+.confidence-fill{height:100%;background:var(--coral);transform:scaleX(0);transform-origin:left;transition:transform var(--dur-slow) var(--ease-out);}
 .healthy .confidence-fill{background:var(--green);}
 .ui-v2 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-5);}
 .ui-v2 .result-row{padding:10px 14px;border-radius:var(--radius-md);background:var(--paper);}
@@ -78,6 +78,7 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
 .rec-row .val{display:block;font-weight:600;}
 .ui-v2 .precaution{display:flex;align-items:center;gap:var(--space-3);padding:14px 18px;border-radius:var(--radius-card);background:var(--coral-lt);color:var(--coral-dk);}
 .ui-v2 [hidden]{display:none;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 </style>
 </head>
 <body class="ui-v2">
@@ -162,6 +163,7 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
         <p class="text-muted" data-i18n="empty_text">Upload a leaf image. The disease and treatment will appear here.</p>
       </div>
 
+      <div class="sr-only" id="scanStatus" role="status"></div>
       <div class="result" id="result">
         <div class="card" id="diagnosisCard">
           <div class="badges">
@@ -172,7 +174,7 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
           <div class="disease-name" id="rDisease"></div>
           <p class="description" id="rDescription" hidden></p>
           <div class="conf-row"><span class="conf-value" id="rConfidence"></span><span data-i18n="confidence">model confidence</span></div>
-          <div class="confidence-bar"><div class="confidence-fill" id="rConfidenceFill" style="width:0;"></div></div>
+          <div class="confidence-bar"><div class="confidence-fill" id="rConfidenceFill"></div></div>
           <div class="facts">
           <div class="result-row"><span class="result-label" data-i18n="plant">Plant</span><span class="result-value" id="rPlant"></span></div>
           <div class="result-row"><span class="result-label" data-i18n="status">Status</span><span class="result-value" id="rStatus"></span></div>
@@ -368,7 +370,8 @@ async function detect(){
   formData.append('file', selectedFile);
 
   document.getElementById('result').classList.remove('show');
-  document.getElementById('rConfidenceFill').style.width = '0';
+  document.getElementById('rConfidenceFill').style.transform = '';
+  document.getElementById('scanStatus').textContent = '';
   clearBox();
   Motion.skeleton.start(column);
 
@@ -378,7 +381,6 @@ async function detect(){
 
   try {
     const data = await sendPrediction(formData, btn);
-    console.log('Prediction response:', data);
     done(true);
 
     // Apply confidence threshold setting
@@ -476,7 +478,8 @@ function showResult(data){
   }
 
   const conf = parseFloat(data.confidence);
-  setTimeout(()=>{document.getElementById('rConfidenceFill').style.width = conf + '%';}, 100);
+  setTimeout(()=>{document.getElementById('rConfidenceFill').style.transform = `scaleX(${conf / 100})`;}, 100);
+  document.getElementById('scanStatus').textContent = `${statusText}: ${data.plant}, ${data.disease}. ${data.confidence}`;
 
   // Show recommendation if diseased
   const recDiv = document.getElementById('recommendation');
@@ -517,12 +520,7 @@ function saveToHistory(data){
       signal: AbortSignal.timeout(3000)
     })
     .then(r => r.json())
-    .then(result => {
-      console.log('✅ Saved to MongoDB with location:', result);
-    })
-    .catch(err => {
-      console.log('MongoDB save failed (using localStorage only):', err.message);
-    });
+    .catch(() => {}); // the scan is already kept in this browser
   };
 
   // Try to get user's GPS location
@@ -532,7 +530,6 @@ function saveToHistory(data){
         saveToMongoDB(position.coords.latitude, position.coords.longitude, 'GPS');
       },
       (err) => {
-        console.log('GPS unavailable, saving without location');
         saveToMongoDB(null, null, '');
       },
       { timeout: 2000, maximumAge: 600000 }

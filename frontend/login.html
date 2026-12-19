@@ -121,7 +121,7 @@ html:not([lang="en"]) .form-title{font-size:32px;line-height:1.35;letter-spacing
     </div>
   </div>
 
-  <div class="form-side">
+  <div class="form-side" role="main">
     <div class="lang-pill enter" style="--i:0"><span data-icon="globe"></span><select data-lang-select aria-label="Language"></select></div>
     <div class="form-box">
       <div class="form-header enter" style="--i:1">
@@ -340,13 +340,8 @@ window.addEventListener('load', () => {
     if(typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== 'YOUR_EMAILJS_PUBLIC_KEY'){
       emailjs.init({publicKey: EMAILJS_PUBLIC_KEY});
       emailjsConfigured = true;
-      console.log('✅ EmailJS configured');
-    } else {
-      console.log('⚠️ EmailJS not yet configured - using demo OTP');
     }
-  } catch(e){
-    console.log('EmailJS init error:', e);
-  }
+  } catch(e){} // email sending is optional: the demo code path still works
 
   // Initialize Google Sign-In
   initGoogleSignIn();
@@ -354,7 +349,6 @@ window.addEventListener('load', () => {
 
 function initGoogleSignIn(){
   if(typeof google === 'undefined'){
-    console.log('Google Identity Services not loaded yet, retrying...');
     setTimeout(initGoogleSignIn, 500);
     return;
   }
@@ -366,7 +360,6 @@ function initGoogleSignIn(){
       auto_select: false,
       cancel_on_tap_outside: true
     });
-    console.log('✅ Google Sign-In initialized');
   } catch(e){
     console.error('Google init error:', e);
   }
@@ -384,7 +377,6 @@ function signInWithGoogle(){
   google.accounts.id.prompt((notification) => {
     if(notification.isNotDisplayed() || notification.isSkippedMoment()){
       // Fallback: Use the renderButton approach
-      console.log('One Tap not displayed, trying alternative method');
       showGoogleButton();
     }
   });
@@ -423,7 +415,6 @@ function showGoogleButton(){
 }
 
 async function handleGoogleResponse(response){
-  console.log('Google response received:', response);
 
   // Remove popup if exists
   const popup = document.getElementById('googleSignInDiv');
@@ -432,7 +423,6 @@ async function handleGoogleResponse(response){
   // Decode the JWT token to get user info
   try {
     const payload = JSON.parse(atob(response.credential.split('.')[1]));
-    console.log('Google user:', payload);
 
     const email = payload.email.toLowerCase();
     const name = payload.name || payload.given_name || 'Google User';
@@ -473,7 +463,6 @@ async function handleGoogleResponse(response){
           body: JSON.stringify(userData)
         });
         const data = await response.json();
-        console.log('Google MongoDB response:', data);
         if(data.status === 'success'){
           savedToMongoDB = true;
           if(data.isNew){
@@ -653,7 +642,6 @@ async function doLogin(){
 
   // Try MongoDB API first
   const apiAvailable = await isAPIAvailable();
-  console.log('API available:', apiAvailable);
 
   if(apiAvailable){
     // ═══ MONGODB LOGIN ═══
@@ -668,7 +656,6 @@ async function doLogin(){
       });
 
       const data = await response.json();
-      console.log('Login API response:', data);
 
       if(data.status === 'success' && data.user){
         // Save session
@@ -682,7 +669,6 @@ async function doLogin(){
         cacheUser(email, data.user);
 
         showToast('✅ Welcome back, ' + data.user.name + '! (MongoDB)');
-        console.log('✅ MongoDB login successful!');
 
         flight.ok();
         setTimeout(() => window.location.href = 'dashboard.html', 1200);
@@ -777,7 +763,6 @@ async function doSignup(){
 
   // Try MongoDB API first
   const apiAvailable = await isAPIAvailable();
-  console.log('API available for signup:', apiAvailable);
 
   if(apiAvailable){
     try {
@@ -788,7 +773,6 @@ async function doSignup(){
       });
 
       const data = await response.json().catch(() => ({status: 'error'}));  // [DB FIX] a non-JSON error page counts as a server error, not as 'offline'
-      console.log('Signup API response:', data);
 
       if(data.status === 'success'){
         // Cache in localStorage too
@@ -953,11 +937,9 @@ function sendOTP(){
       email: email
     };
 
-    console.log('Sending email with params:', templateParams);
 
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
       .then((response) => {
-        console.log('✅ Email sent!', response.status, response.text);
         document.getElementById('demoOtpDisplay').textContent = '✅ Sent to your email!';
         document.getElementById('demoOtpDisplay').style.color = '#10b981';
         showToast('✅ OTP sent! Check your email inbox.');
@@ -976,7 +958,6 @@ function sendOTP(){
     // Demo mode (until EmailJS is configured)
     document.getElementById('demoOtpDisplay').textContent = currentOTP;
     document.getElementById('demoOtpDisplay').style.color = '#10b981';
-    console.log('OTP for ' + email + ': ' + currentOTP);
     showToast('📧 OTP sent! (Demo mode - shown on screen)');
     showForgotStep(2);
     setTimeout(() => document.querySelector('.otp-input[data-index="0"]').focus(), 300);
@@ -1043,7 +1024,6 @@ function resendOTP(){
     });
   } else {
     document.getElementById('demoOtpDisplay').textContent = currentOTP;
-    console.log('New OTP for ' + forgotEmail + ': ' + currentOTP);
     showToast('📧 New OTP sent! (Demo mode)');
   }
   document.querySelector('.otp-input[data-index="0"]').focus();

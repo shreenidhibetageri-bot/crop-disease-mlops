@@ -918,3 +918,65 @@ The live API and real map tiles, a real Gemini answer, voice input, real field p
 10. [ ] With a spare account: hold Reset, then Delete account.
 11. [ ] Open Drone Scan, Forecast and Analytics with a free account.
 12. [ ] Try dark theme, then Tamil and Hindi, on your own screen.
+
+## Phase 5 QA report (19 December 2026)
+
+Checked in headless Chrome. The end-to-end run used the real API and the real database. Motion, language and demo-label checks used a fake backend, so they wrote nothing.
+
+### Fixed
+
+- **Delete account** now says what it does: it removes the data in this browser only, not the server account. Type-DELETE and hold-to-confirm are unchanged. New strings are in all 8 languages. **A real delete endpoint is still needed.**
+- **Unlabelled made-up data** now carries a "Demo data" label: outbreak map tiles and regions, analytics charts, forecast fallback, soil cards and their expanded view, finance recommendations, built-in notifications, the Kubernetes pod count, the farmer count and the demo payment. The drone totals, heatmap and downloaded report say how many results are demo ones.
+- **Motion:** nothing now runs longer than 320ms (except hold-to-confirm and the loading loops below), and only transform, opacity and filter are animated. Width and colour transitions were removed or converted.
+- **Layout:** long demo badges wrap instead of being cut off (seen in Tamil and Kannada).
+- **Accessibility:** toasts and scan results are announced to screen readers, login and pricing have a main landmark, and the dark theme's delete button now has readable text (was 2.0:1).
+- **Cleanup:** 36 `console.log` lines removed, including ones that printed one-time codes and sign-in data.
+
+### Checked
+
+- **Regression against `_backup_pre_revamp/`:** no id, `data-i18n` key, function, storage key or fetch call is missing. `/predict` on Leaf Scan is now sent with XHR (for upload progress). Some duplicate handlers were merged into one, hover handlers became CSS, and the Pro pop-up's outside-click close is now done by the shared dialog.
+- **Real API:** signup, login, one leaf scan (Tomato early blight, 99.22%), history, a chatbot question, the outbreak map and settings save all passed.
+- **Test records deleted** (2 users and 12 predictions before and after; nothing else removed):
+  - `users` 6b26a4c2d561870ca450a7ec (qa_test_user@gmail.com)
+  - `predictions` 6b26a4c7d561870ca450a7ee (the same user's scan)
+  - `predictions` 6b26a4c7d561870ca450a7ed (the "anonymous" copy that `/predict` saved for that scan)
+- **Motion:** Toggle Squash, Hold to Confirm (mouse, Enter, Space), Magnetic, Skeleton Handoff (no flash on a fast reply; Slow 4G on the map), Button to Progress (success and error), Velocity Tilt (markers stay clickable), Pulse to Confirm, Expand in place (Esc, outside click, focus return), Rubber Band (leaves chat and map alone) and Stage the Focus (Esc) work. With reduced motion, the physics effects are off. Without blur support, Stage the Focus still dims the page (checked in the CSS, not in such a browser).
+- **Accessibility:** no AA contrast failures left in the states checked (light and dark), a visible focus ring on every Tab stop tried, and no unnamed icon buttons.
+- **Languages:** all 8 at 1280px: no overflow or truncation, and each Indian script renders in its Noto Sans font.
+- **Speed:** slowest click-to-paint 96ms. The only task over 50ms during an interaction was the first, cold "Detect disease" click (up to 75ms); it did not repeat.
+
+### Lighthouse (desktop, local static server)
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Login | 100 | 100 | 88 | 90 |
+| Dashboard | 96 | 100 | 100 | 90 |
+| Leaf Scan | 100 | 100 | 100 | 90 |
+| Pricing | 100 | 100 | 100 | 90 |
+
+Dashboard: LCP 1.2s, CLS 0.04, blocking time 0ms. Login's 88 is a "blocks paste" flag on the one-time-code boxes; their handler spreads a pasted code across the boxes. SEO 90 is a missing meta description.
+
+### Backend fixes still needed
+
+1. `/predict` returns HTTP 200 when it fails (signup and login do too). Use 4xx/5xx.
+2. The drone-scan fallback makes up results when a scan fails. It is labelled, but should be removed or put behind an explicit demo mode.
+3. There is no delete-account endpoint. It needs to remove the user and their predictions, for the signed-in user only.
+4. Password reset (and "Update password" in Settings) changes only the browser's copy, while saying it succeeded.
+5. Password hashing in `api/security.py` is not wired in. Passwords are stored as base64 text, and login and `GET /api/users/{email}` send them back.
+6. No authentication on `GET`/`PUT /api/users/{email}` or `/api/chat`, and CORS is open to every site.
+7. Each leaf scan is saved twice (once by `/predict` as "anonymous", once by the page), so server totals are inflated.
+8. Settings and profile changes are never sent to the server.
+
+### Still open in the frontend
+
+- **Phones and narrow windows:** the revamp is desktop-only (1280px minimum). The old pages had a breakpoint that hid the sidebar below 700px; the new ones scroll sideways instead.
+- Many labels stay in English in the other 7 languages, and the translations are machine-written.
+- "97.76%" and "0.098 s" are fixed figures, yet one is captioned "Real-time".
+- The Pro pop-up says GPT-4 but the chatbot is Gemini. Drone Scan accepts 50 images; the Pro pop-up and pricing say 100. The pricing FAQ mentions Razorpay, which is not connected.
+- Loading animations loop with 700 to 900ms cycles, left that way on purpose.
+- Notification pop-ups can cover the top-right buttons for a few seconds. The bell's spoken name leaves out the unread count.
+- Unminified and unused CSS/JS, and no favicon (a 404 in the console).
+
+### Not checked
+
+Real (non-headless) Chrome, other browsers, a screen reader, touch input, Google and Apple sign-in, and sending the one-time-code email.

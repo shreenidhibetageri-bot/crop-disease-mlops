@@ -180,7 +180,7 @@
       <span class="drop__icon" data-icon="upload" data-size="26"></span>
       <div class="drop__text">
         <h2 class="h2" data-i18n="d_drop_images">Drop field images here</h2>
-        <p class="text-muted text-small">Supports JPG, PNG · Up to 50 images · Parallel processing via Kubernetes</p>
+        <p class="text-muted text-small">Supports JPG, PNG · Up to 50 images · Parallel processing (simulated)</p>
       </div>
       <button type="button" class="btn btn--primary"><span class="btn__label" data-i18n="upload">Upload</span></button>
       <input type="file" id="droneFileInput" multiple accept="image/*" style="display:none;" onchange="handleDroneFiles(event)">
@@ -195,11 +195,12 @@
           <div class="mini-stat is-good"><span class="mono" id="droneHealthyCount">0</span><span><span data-i18n="st_healthy">Healthy</span></span></div>
           <div class="mini-stat is-bad"><span class="mono" id="droneDiseasedCount">0</span><span><span data-i18n="st_diseased">Diseased</span></span></div>
         </div>
+        <p class="drone-demo-totals text-small" id="droneDemoTotals" hidden></p>
         <div class="split split--empty" id="droneSplit"><span></span></div>
         <div class="drone-progress" id="droneProgress">
           <div class="drone-progress__row"><span>Processed</span><span class="mono" id="droneProgressCount">0 / 0</span></div>
-          <div class="drone-progress__track"><div class="drone-progress__fill" id="droneProgressBar" style="width:0%;"></div></div>
-          <p class="text-small text-muted">Kubernetes pods working: <span id="droneActivePods">0</span>/5 pods active</p>
+          <div class="drone-progress__track"><div class="drone-progress__fill" id="droneProgressBar"></div></div>
+          <p class="text-small text-muted">Kubernetes pods working: <span id="droneActivePods">0</span>/5 pods active <span class="badge badge--high badge--demo" data-i18n="d_demo">Demo data</span></p>
         </div>
         <div class="button-row">
           <button class="btn btn--lime" onclick="processDroneImages()" id="processBtn"><span class="btn__label" data-i18n="d_start_analysis">Start analysis</span></button>
@@ -1222,11 +1223,11 @@
               </div>
               <div class="setting-row">
                 <div class="setting-info">
-                  <div class="setting-label">Delete Account</div>
-                  <div class="setting-desc">Permanently delete account and all data</div>
+                  <div class="setting-label" data-i18n="d_del_row">Remove data from this browser</div>
+                  <div class="setting-desc" data-i18n="d_del_row_desc">Does not delete your account on the server</div>
                 </div>
                 <div class="setting-control">
-                  <button class="btn btn--danger" onclick="deleteAccount()"><span class="btn__label" data-i18n="d_del_btn">Delete account</span></button>
+                  <button class="btn btn--danger" onclick="deleteAccount()"><span class="btn__label" data-i18n="d_del_btn">Remove browser data</span></button>
                 </div>
               </div>
             </div>
@@ -1558,7 +1559,8 @@ function refreshTranslatedContent(){
   renderAssistantContext();
   if(droneFiles.length && !droneRunning){
     renderDroneThumbnails();
-    if(droneResults.length) renderResultsTable();
+    renderDroneDemoTotals();
+    if(droneResults.length){ renderFieldHeatmap(); renderResultsTable(); }
   }
   drawWeatherSection();
   loadPrescriptions();
@@ -1859,7 +1861,6 @@ async function fetchSoil(lat, lon){
     }
 
     // Fallback: Generate realistic simulated data for demo
-    console.log('Archive API returned no data, using simulated values for demo');
     const labels = [];
     const values = [];
     for(let i = 7; i >= 1; i--){
@@ -2304,6 +2305,7 @@ async function loadSoilSection(){
   const ready = UI.busy('soilNow', 'soilAvg', 'soilMax', 'soilMin', 'soilChartBox', 'soilAdvice');
   const data = await fetchSoil(currentLat, currentLon); // always returns something, simulated if it has to
   document.getElementById('soilDemo').innerHTML = data.simulated ? UI.demoBadge() : '';
+  document.querySelectorAll('#soilStats > .card, #soilChartBox').forEach(n => UI.demo(n.closest('.card'), data.simulated));
   if(data.simulated) document.getElementById('soilLocationLabel').textContent = `Open-Meteo returned no soil readings for ${currentCity}. These values are simulated.`;
 
   const labels = data.daily.time.map(t=>new Date(t).toLocaleDateString('en',{day:'numeric',month:'short'}));
@@ -2412,6 +2414,7 @@ function showFinanceRecommendations(score, tier, loanAmt){
   // Hide intro card, show recommendations card
   document.getElementById('financeIntroCard').style.display = 'none';
   document.getElementById('financeRecommendationsCard').style.display = 'block';
+  UI.demo('financeRecommendationsCard', true); // based on a made-up score
 
   const adviceDiv = document.getElementById('financeAdvice');
   const subtitle = document.getElementById('recommendationsSubtitle');
@@ -3206,7 +3209,6 @@ async function callGeminiAPI(userMessage){
     }
 
     const data = await response.json();
-    console.log('Gemini response:', data);
 
     if(data.candidates && data.candidates[0] && data.candidates[0].content){
       const reply = data.candidates[0].content.parts[0].text;
@@ -3639,9 +3641,14 @@ function confirmDeleteAccount(){
   const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
   delete users[userEmail];
   localStorage.setItem('cropai_users', JSON.stringify(users));
+  localStorage.removeItem('cropai_notifications_' + userEmail);
+  if(localStorage.getItem('cropai_remember_email') === userEmail) localStorage.removeItem('cropai_remember_email');
+  // There is no delete call to the server, so the message must not say the account is gone.
+  const done = UI.t('d_del_done');
   sessionStorage.clear();
-  showToast('✅ Account deleted');
-  setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+  showToast('✅ ' + done);
+  deleteDialog.close();
+  setTimeout(() => { window.location.href = 'login.html'; }, 3000);
 }
 
 function toggleSuggestionsVisibility(show){
@@ -3904,13 +3911,10 @@ async function loadOutbreakMap(){
     if(response.ok){
       const data = await response.json();
       if(data.status === 'success' && data.predictions){
-        console.log('✅ Loaded ' + data.predictions.length + ' real predictions from MongoDB');
         realData = data.predictions.map(p => convertMongoToMapFormat(p));
       }
     }
-  } catch(err){
-    console.log('MongoDB unavailable, using simulated data:', err.message);
-  }
+  } catch(err){} // database unavailable: the made-up points below are used and labelled
 
   // Use real data if available, supplement with simulated for demo richness
   if(realData.length > 5){
@@ -4014,9 +4018,7 @@ async function refreshMapData(){
         realData = data.predictions.map(p => convertMongoToMapFormat(p));
       }
     }
-  } catch(err){
-    console.log('MongoDB refresh failed:', err.message);
-  }
+  } catch(err){} // database unavailable: the made-up points below are used and labelled
 
   if(realData.length > 5){
     allDetections = realData;
@@ -4124,7 +4126,15 @@ function updateMapStats(detections){
   document.getElementById('mapTotalHealthy').textContent = healthy;
   document.getElementById('mapHotspots').textContent = hotspots;
   document.getElementById('mapTotalLocations').textContent = cities;
+
+  // Counts are demo if demo points are in them. Places are also demo if any report was given a random one.
+  const made = detections.some(d => d.source !== 'mongodb');
+  const card = id => document.getElementById(id).closest('.card');
+  ['mapTotalDiseased', 'mapTotalHealthy'].forEach(id => UI.demo(card(id), made));
+  ['mapHotspots', 'mapTotalLocations', 'topRegionsList'].forEach(id => UI.demo(card(id), madeUpPlaces(detections)));
 }
+
+const madeUpPlaces = detections => detections.some(d => !(d.source === 'mongodb' && d.hasGps));
 
 function updateTopRegions(detections){
   const cityCount = {};
@@ -4166,7 +4176,6 @@ async function loadAnalytics(){
     if(predResponse.ok){
       const data = await predResponse.json();
       if(data.status === 'success' && data.predictions){
-        console.log('✅ Loaded ' + data.predictions.length + ' real predictions for analytics');
         realData = data.predictions.map(p => convertMongoToMapFormat(p));
       }
     }
@@ -4179,12 +4188,9 @@ async function loadAnalytics(){
       const data = await statsResponse.json();
       if(data.status === 'success' && data.stats){
         mongoStats = data.stats;
-        console.log('📊 MongoDB Stats:', mongoStats);
       }
     }
-  } catch(err){
-    console.log('MongoDB analytics unavailable, using simulated:', err.message);
-  }
+  } catch(err){} // database unavailable: the made-up points below are used and labelled
 
   // Use real data if enough, else mix with simulated
   if(realData.length >= 5){
@@ -4213,6 +4219,8 @@ async function loadAnalytics(){
   document.getElementById('analyticsSource').innerHTML = demo
     ? `${UI.demoBadge()} ${realData.length} real reports mixed with ${demo} demo entries.`
     : `${realData.length} reports from the database.`;
+  ['analyticsTotal', 'analyticsHealthRate', 'diseaseChartBox', 'plantChartBox', 'trendChartBox', 'healthChartBox']
+    .forEach(id => UI.demo(document.getElementById(id).closest('.card'), demo > 0));
 
   const total = allDetections.length;
   const healthy = allDetections.filter(d => d.isHealthy).length;
@@ -4447,11 +4455,21 @@ function clearDroneState(){
   droneResults = [];
   ['droneHeatmapWrap', 'droneResultsCard', 'downloadReportBtn'].forEach(id => { document.getElementById(id).style.display = 'none'; });
   ['droneProcessingCount', 'droneHealthyCount', 'droneDiseasedCount', 'droneActivePods'].forEach(id => { document.getElementById(id).textContent = 0; });
-  document.getElementById('droneProgressBar').style.width = '0%';
+  document.getElementById('droneProgressBar').style.transform = 'scaleX(0)';
   document.getElementById('processBtn').style.display = '';
   document.getElementById('droneDemoNote').hidden = true;
+  renderDroneDemoTotals();
   document.getElementById('droneSplit').className = 'split split--empty';
   setDroneClearHold(false);
+}
+
+// The totals include made-up results when a scan fails, so they say how many
+function renderDroneDemoTotals(){
+  const fake = droneFiles.filter(f => f.demo && f.result);
+  const healthy = fake.filter(f => f.status === 'healthy').length;
+  const line = document.getElementById('droneDemoTotals');
+  line.hidden = !fake.length;
+  line.textContent = UI.t('d_demo_in_totals').replace('{h}', healthy).replace('{d}', fake.length - healthy);
 }
 
 // "Clear all" only needs a hold once there are results to lose
@@ -4583,10 +4601,11 @@ async function processDroneImages(){
     // Update UI
     document.getElementById('droneHealthyCount').textContent = healthyCount;
     document.getElementById('droneDiseasedCount').textContent = diseasedCount;
+    renderDroneDemoTotals();
     document.getElementById('droneProcessingCount').textContent = droneFiles.filter(f => f.status === 'processing').length;
     document.getElementById('droneActivePods').textContent = activePods;
     document.getElementById('droneProgressCount').textContent = `${processedCount} / ${droneFiles.length}`;
-    document.getElementById('droneProgressBar').style.width = (processedCount / droneFiles.length * 100) + '%';
+    document.getElementById('droneProgressBar').style.transform = `scaleX(${processedCount / droneFiles.length})`;
     Motion.progress(processBtn, processedCount / droneFiles.length);
     const split = document.getElementById('droneSplit');
     split.className = 'split';
@@ -4631,6 +4650,9 @@ function showFinalResults(){
 
   renderFieldHeatmap();
   renderResultsTable();
+  const made = droneFiles.some(f => f.demo);
+  UI.demo('droneHeatmapWrap', made);
+  UI.demo('droneResultsCard', made);
 }
 
 function renderFieldHeatmap(){
@@ -4670,6 +4692,10 @@ function renderFieldHeatmap(){
     } else {
       cell.classList.add('empty');
     }
+    if(item.demo){
+      cell.classList.add('demo');
+      cell.title += ' (' + UI.t('d_demo_scan') + ')';
+    }
 
     cell.setAttribute('aria-label', `${i + 1}: ${cell.title}`);
     heatmap.appendChild(cell);
@@ -4694,6 +4720,7 @@ function downloadDroneReport(){
   const healthy = droneFiles.filter(f => f.status === 'healthy').length;
   const diseased = droneFiles.filter(f => f.status === 'diseased').length;
   const healthRate = ((healthy / total) * 100).toFixed(1);
+  const fake = droneFiles.filter(f => f.demo).length;
 
   let report = `
 ═══════════════════════════════════════════════════
@@ -4703,7 +4730,7 @@ function downloadDroneReport(){
 Date: ${date}
 Total Images Analyzed: ${total}
 Healthy Plants: ${healthy} (${healthRate}%)
-Diseased Plants: ${diseased} (${(100-healthRate).toFixed(1)}%)
+Diseased Plants: ${diseased} (${(100-healthRate).toFixed(1)}%)${fake ? `\nDEMO DATA: ${fake} of these ${total} results are made up because the scan failed. The totals and advice below include them.` : ''}
 
 ═══════════════════════════════════════════════════
 DETAILED RESULTS
@@ -4804,6 +4831,7 @@ async function loadForecast(){
     const forecast = calculateDiseaseRisk(data.daily);
     document.getElementById('forecastDemo').innerHTML = '';
     renderForecast(forecast);
+    markForecastDemo(false);
     renderForecastCharts(data.daily, forecast);
     generateAlerts(forecast);
     generateRecommendations(forecast);
@@ -4814,6 +4842,7 @@ async function loadForecast(){
     const fallback = generateFallbackForecast();
     document.getElementById('forecastDemo').innerHTML = UI.demoBadge();
     renderForecast(fallback);
+    markForecastDemo(true);
     // Nothing left over from an earlier, real forecast
     document.getElementById('forecastAlerts').innerHTML = '';
     document.getElementById('forecastRecommendations').style.display = 'none';
@@ -4821,6 +4850,12 @@ async function loadForecast(){
     showToast('⚠️ Using simulated forecast (no internet)', true);
   }
   ready();
+}
+
+// The summary cards and day details say "Demo data" when the forecast is made up
+function markForecastDemo(on){
+  document.querySelectorAll('#forecastSummary > .card').forEach(n => UI.demo(n, on));
+  document.querySelectorAll('#forecastDays > .day').forEach(n => UI.demo(n, on, false));
 }
 
 function calculateDiseaseRisk(daily){
@@ -5203,10 +5238,6 @@ let availableVoices = [];
 function loadVoices(){
   availableVoices = synthesis.getVoices();
   voicesLoaded = availableVoices.length > 0;
-  console.log('Voices loaded:', availableVoices.length);
-  if(voicesLoaded){
-    console.log('Available voices:', availableVoices.map(v => `${v.lang} (${v.name})`));
-  }
 }
 
 // Load voices when ready (Chrome loads them asynchronously)
@@ -5267,7 +5298,6 @@ function speakResponse(text){
   }
 
   if(!speakerEnabled){
-    console.log('Speaker is muted');
     return;
   }
 
@@ -5294,12 +5324,9 @@ function speakResponse(text){
     const voice = findBestVoice(langCode);
     if(voice){
       utterance.voice = voice;
-      console.log('Speaking in:', voice.name, '(' + voice.lang + ')');
     }
 
     utterance.onerror = (e) => console.error('Speech error:', e);
-    utterance.onstart = () => console.log('Started speaking');
-    utterance.onend = () => console.log('Done speaking');
 
     synthesis.speak(utterance);
   }, 100);
@@ -5482,15 +5509,17 @@ function addNotification(type, icon, title, desc){
 function showAlertToast(notif){
   const toast = document.createElement('div');
   toast.className = `alert-toast ${notif.type}`;
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast); // in the page first, so screen readers announce what is put in it
   toast.innerHTML = `
     <div class="notification-icon ${notif.type}">${UI.emojiIcon(notif.icon)}</div>
     <div class="toast-content">
       <h4>${notif.title}</h4>
       <p>${notif.desc}</p>
+      ${noticeBadge(notif)}
     </div>
     <button class="icon-btn toast-close" aria-label="Dismiss" onclick="this.parentElement.remove();">${UI.icon('x', 16)}</button>
   `;
-  document.body.appendChild(toast);
 
   setTimeout(() => toast.classList.add('show'), 50);
   setTimeout(() => {
@@ -5498,6 +5527,12 @@ function showAlertToast(notif){
     setTimeout(() => toast.remove(), 400);
   }, 5000);
 }
+
+// These built-in messages describe things that did not happen. Matched by title,
+// so copies saved in the browser before this label existed get it too.
+const demoNotices = ['Rain Expected Tomorrow', 'High Disease Risk Detected', 'Time to Apply Fertilizer',
+  'New Subsidy Available', 'Follow-up Scan Recommended', 'Low Soil Moisture'];
+const noticeBadge = n => demoNotices.includes(n.title) ? UI.demoBadge() : '';
 
 function renderNotifications(){
   const list = document.getElementById('notifList');
@@ -5513,6 +5548,7 @@ function renderNotifications(){
       <div class="notification-content">
         <div class="notification-title">${n.title}</div>
         <div class="notification-desc">${n.desc}</div>
+        ${noticeBadge(n)}
         <div class="notification-time">${formatNotifTime(n.time)}</div>
       </div>
     </button>

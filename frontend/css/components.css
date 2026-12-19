@@ -170,7 +170,6 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .ui-v2 .sidebar__item:hover { background: var(--ink-2); }
 .ui-v2 .sidebar__icon { display: inline-flex; opacity: .6; transition: opacity var(--dur-fast) var(--ease-out); }
@@ -245,7 +244,7 @@
   line-height: 18px;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out);
+  transition: transform var(--dur-instant) var(--ease-out);
 }
 .ui-v2 .btn:hover { transform: none; }
 .ui-v2 .btn:active { transform: scale(.98); }
@@ -341,7 +340,6 @@
   color: var(--text);
   font-size: var(--text-body);
   line-height: 20px;
-  transition: border-color var(--dur-fast) var(--ease-out);
 }
 .ui-v2 .input::placeholder { color: var(--text-muted); }
 
@@ -375,7 +373,7 @@
 }
 .ui-v2 .table-list__row:last-child { border-bottom: 0; }
 .ui-v2 button.table-list__row,
-.ui-v2 a.table-list__row { cursor: pointer; text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
+.ui-v2 a.table-list__row { cursor: pointer; text-decoration: none; }
 .ui-v2 button.table-list__row:hover,
 .ui-v2 a.table-list__row:hover { background: var(--paper); }
 .ui-v2 .table-list__title { display: block; font-weight: 600; line-height: 20px; }
@@ -406,7 +404,6 @@
   height: 100%;
   border-radius: inherit;
   background: var(--ink);
-  transition: width var(--dur-slow) var(--ease-out);
 }
 
 /* ---------- Leaf thumbnail ---------- */
@@ -441,7 +438,6 @@
   font-weight: 600;
   line-height: 17px;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .ui-v2 .chip:hover { border-color: transparent; background: var(--paper-2); }
 .ui-v2 .chip:is(.is-active, .active, [aria-pressed="true"]) {

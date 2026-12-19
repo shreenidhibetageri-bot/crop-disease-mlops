@@ -105,7 +105,7 @@
 
     const w = target.offsetWidth || 1;
     const h = target.offsetHeight || 1;
-    const timing = { duration: 420, easing: EASE.out };
+    const timing = { duration: DUR.slow, easing: EASE.out };
     const ring = reduced()
       ? [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }]
       : [{ opacity: 1, scale: '1 1' }, { opacity: 0, scale: `${(w + 28) / w} ${(h + 28) / h}` }];
@@ -594,9 +594,9 @@
     if (!overlay) return Promise.resolve();
     if (!overlay.isConnected || !region.getClientRects().length) { overlay.remove(); return Promise.resolve(); }
 
-    const step = reduced() ? 0 : 30;
+    const step = reduced() ? 0 : 10; // the last item still ends within DUR.slow
     const items = handoffItems(region);
-    const order = i => Math.min(i, 11) * step;
+    const order = i => Math.min(i, 10) * step;
     const rects = items.map(n => n.getBoundingClientRect());
     const blocks = [...overlay.children];
     const animations = items.map((n, i) => n.animate(
@@ -724,7 +724,7 @@
       button.dataset.progressState = 'error';
       announce('Failed');
       shake(button);
-      await sleep(430);
+      await sleep(DUR.slow + 10);
     }
 
     delete button.dataset.progressState;
@@ -1122,7 +1122,11 @@
   }, { passive: true });
 
   /* ---------- 11. Toast and inline feedback ---------- */
-  const toastRegion = once(() => el('m-toasts', doc.body));
+  const toastRegion = once(() => {
+    const node = el('m-toasts', doc.body);
+    node.setAttribute('aria-live', 'polite');
+    return node;
+  });
 
   function toast(text, options) {
     const { type = 'info', duration = type === 'error' ? 6000 : 3500 } = options || {};

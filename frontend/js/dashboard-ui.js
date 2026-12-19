@@ -64,6 +64,24 @@
     return `${date.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}, ${time}`;
   }
 
+  /* ---------- Demo data labels ---------- */
+  // Marks a card whose numbers are made up or simulated: a badge in its heading,
+  // and the same badge in its expanded copy. badge = false only marks it.
+  function demo(node, on, badge) {
+    node = typeof node === 'string' ? $(node) : node;
+    if (!node) return;
+    node.toggleAttribute('data-demo', !!on);
+    let flag = node.querySelector(':scope > .demo-flag, :scope > .card-head > .demo-flag');
+    if (!on || badge === false) { if (flag) flag.remove(); return; }
+    if (!flag) {
+      flag = document.createElement('span');
+      flag.className = 'badge badge--high badge--demo demo-flag';
+      flag.dataset.i18n = 'd_demo';
+      (node.querySelector(':scope > .card-head') || node).appendChild(flag);
+    }
+    flag.textContent = t('d_demo');
+  }
+
   /* ---------- Loading and button states ---------- */
   function busy(...regions) {
     const list = regions.map(r => (typeof r === 'string' ? $(r) : r)).filter(Boolean);
@@ -167,6 +185,9 @@
     const fill = details[key.slice(0, cut)];
     detail.classList.remove('on-ink'); // the panel is reused; ink cards add it back
     if (fill) fill(key.slice(cut + 1), detail);
+    const card = e.detail.card;
+    // A card with its own badge already shows it in the copied summary.
+    if (card.closest('[data-demo]') && !card.querySelector('.badge--demo')) detail.insertAdjacentHTML('afterbegin', `<p>${demoBadge()}</p>`);
   });
   document.addEventListener('expand:close', () => { if (bigChart) { bigChart.destroy(); bigChart = null; } });
 
@@ -181,7 +202,7 @@
   }
 
   window.UI = {
-    $, t, icon, esc, plain, emojiIcon, weatherIcon, badge, demoBadge, meter, facts, empty, scanLink, severity, thumb, locale, when,
+    $, t, icon, esc, plain, emojiIcon, weatherIcon, badge, demoBadge, demo, meter, facts, empty, scanLink, severity, thumb, locale, when,
     busy, work, done, menu, swap, dialog, css, chart, noChart, redrawCharts, details, applyHints,
     held: () => Motion.hold.isConfirmed()
   };
