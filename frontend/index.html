@@ -4,146 +4,217 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leaf Scan | CropAI</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/motion.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;}
-body{background:#f1f5f9;color:#1f2937;min-height:100vh;display:flex;}
-
-/* Sidebar */
-.sidebar{width:240px;background:#fff;height:100vh;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;padding:20px 0;position:fixed;left:0;top:0;}
-.brand{display:flex;align-items:center;gap:10px;padding:0 20px 20px;border-bottom:1px solid #e5e7eb;}
-.brand-logo{width:36px;height:36px;background:linear-gradient(135deg,#10b981,#059669);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
-.brand-name{font-size:18px;font-weight:700;}
-.menu{padding:16px 10px;flex:1;}
-.menu-item{display:flex;align-items:center;gap:12px;padding:11px 14px;color:#6b7280;text-decoration:none;border-radius:10px;margin-bottom:3px;cursor:pointer;transition:all 0.2s;font-size:14px;font-weight:500;border:none;background:none;width:100%;text-align:left;}
-.menu-item:hover{background:#f3f4f6;color:#111827;}
-.menu-item.active{background:#10b981;color:#fff;}
-.menu-item .icon{font-size:18px;width:20px;}
-.user-card{margin:12px;padding:14px;background:#f0fdf4;border-radius:12px;text-align:center;}
-.user-card .avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;margin:0 auto 8px;}
-.user-card h4{color:#065f46;font-size:13px;margin-bottom:2px;}
-.user-card p{color:#047857;font-size:11px;margin-bottom:10px;word-break:break-all;}
-
-/* Main */
-.main{margin-left:240px;flex:1;padding:24px 28px;}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-.page-title{font-size:22px;font-weight:700;color:#111827;}
-.greeting{font-size:13px;color:#6b7280;}
-.greeting strong{color:#111827;}
-
-.card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,0.05);margin-bottom:16px;}
-.card-title{font-size:18px;font-weight:700;color:#111827;margin-bottom:6px;}
-.card-subtitle{font-size:13px;color:#6b7280;margin-bottom:20px;}
-
-/* Upload */
-.upload-area{border:2px dashed #10b981;border-radius:14px;padding:50px 20px;text-align:center;cursor:pointer;background:#f0fdf4;transition:all 0.3s;}
-.upload-area:hover,.upload-area.dragover{background:#d1fae5;border-color:#059669;}
-.upload-area .emoji{font-size:60px;margin-bottom:14px;}
-.upload-area .title{font-size:16px;font-weight:600;color:#065f46;margin-bottom:6px;}
-.upload-area .subtitle{font-size:13px;color:#6b7280;}
+/* zero specificity, so motion.css keeps its own margins and padding */
+:where(.ui-v2 *){margin:0;padding:0;box-sizing:border-box;}
+.ui-v2{min-height:100vh;}
 input[type="file"]{display:none;}
-#preview{max-width:100%;max-height:300px;border-radius:12px;margin:16px auto;display:none;border:1px solid #e5e7eb;}
-.btn-primary{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-top:12px;box-shadow:0 4px 12px rgba(16,185,129,0.3);}
-.btn-primary:hover{transform:translateY(-1px);}
-.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
-.btn-primary.loading::after{content:'';display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:8px;vertical-align:middle;}
-@keyframes spin{to{transform:rotate(360deg);}}
+.ui-v2 .app-shell{min-width:0;} /* 1280 minus the scrollbar */
+.ui-v2 .sidebar__item{height:36px;}
+.ui-v2 .sidebar__group{padding-top:var(--space-3);}
+.ui-v2 .sidebar__footer{padding-top:var(--space-4);gap:var(--space-3);}
+.ui-v2 .sidebar__lang select{flex:1;min-width:0;border:0;background:transparent;color:inherit;font-size:var(--text-small);font-weight:600;cursor:pointer;}
+.sidebar__lang option{color:var(--ink);}
+.ui-v2 .sidebar__user-role{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* Results */
-.result{display:none;margin-top:16px;padding:24px;border-radius:14px;}
-.result.show{display:block;animation:slideUp 0.4s;}
-@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-.result.healthy{background:#d1fae5;border-left:4px solid #10b981;}
-.result.diseased{background:#fee2e2;border-left:4px solid #ef4444;}
-.result-title{font-size:20px;font-weight:700;margin-bottom:14px;}
-.result.healthy .result-title{color:#065f46;}
-.result.diseased .result-title{color:#991b1b;}
-.result-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.08);}
-.result-row:last-child{border-bottom:none;}
-.result-label{font-size:13px;color:#6b7280;font-weight:600;}
-.result-value{font-size:14px;color:#111827;font-weight:500;}
-.confidence-bar{margin-top:12px;background:rgba(0,0,0,0.08);height:8px;border-radius:4px;overflow:hidden;}
-.confidence-fill{height:100%;background:linear-gradient(90deg,#10b981,#059669);transition:width 1s;}
+.ui-v2 .topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--space-6);}
+.ui-v2 .page-title{margin-top:4px;}
+html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
+.ui-v2 .scan-grid{display:grid;grid-template-columns:minmax(420px,1fr) minmax(0,1.1fr);gap:var(--space-6);align-items:start;max-width:1400px;}
 
-/* Recommendation */
-.recommendation{background:#fff;border-radius:12px;padding:16px;margin-top:14px;}
-.recommendation h4{color:#92400e;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
-.rec-row{display:flex;font-size:13px;padding:5px 0;}
-.rec-row .key{font-weight:600;color:#451a03;width:100px;}
-.rec-row .val{color:#1f2937;flex:1;}
+.ui-v2 .scan-panel{position:relative;display:flex;align-items:center;justify-content:center;height:440px;border-radius:var(--radius-panel);background:var(--green-lt);}
+.scan-panel.dragover{outline:2px dashed var(--ink);outline-offset:-8px;}
+.corner{position:absolute;width:36px;height:36px;border:0 solid var(--lime);pointer-events:none;filter:drop-shadow(0 0 1px var(--ink));}
+.corner--tl{top:20px;left:20px;border-width:5px 0 0 5px;border-top-left-radius:12px;}
+.corner--tr{top:20px;right:20px;border-width:5px 5px 0 0;border-top-right-radius:12px;}
+.corner--bl{bottom:20px;left:20px;border-width:0 0 5px 5px;border-bottom-left-radius:12px;}
+.corner--br{bottom:20px;right:20px;border-width:0 5px 5px 0;border-bottom-right-radius:12px;}
+.ui-v2 .panel-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:var(--space-7);border:0;background:none;color:var(--ink);text-align:center;cursor:pointer;}
+.panel-empty strong{font-size:17px;}
+.panel-empty span{color:var(--text-muted);font-size:var(--text-small);}
+.frame{display:none;position:relative;line-height:0;}
+#preview{border-radius:var(--radius-card);}
+.det-box{position:absolute;border:3px solid var(--coral);border-radius:8px;pointer-events:none;}
+.ui-v2 .det-box span{position:absolute;left:-3px;bottom:100%;padding:3px 8px;border-radius:6px 6px 0 0;background:var(--coral);color:var(--ink);font-size:12px;font-weight:700;line-height:16px;white-space:nowrap;}
+.ui-v2 .file-chip{position:absolute;left:34px;bottom:34px;max-width:calc(100% - 68px);padding:5px 10px;overflow:hidden;border-radius:8px;background:var(--ink);color:var(--surface);font-family:var(--font-mono);font-size:12px;white-space:nowrap;text-overflow:ellipsis;}
+.file-chip:empty{display:none;}
 
-.error-msg{background:#fee2e2;color:#991b1b;padding:14px;border-radius:10px;font-size:13px;margin-top:14px;display:none;}
-.error-msg.show{display:block;}
+.ui-v2 .upload-area{display:flex;align-items:center;gap:var(--space-4);margin-top:var(--space-4);padding:14px var(--space-4);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface);cursor:pointer;}
+.upload-area.dragover{border-color:var(--ink);background:var(--paper-2);}
+.upload-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:var(--radius-md);background:var(--lime);}
+.upload-text{flex:1;min-width:0;}
+.upload-text .title{display:block;font-weight:600;}
+.upload-text .subtitle{display:block;color:var(--text-muted);font-size:12px;}
+.ui-v2 #detectBtn{width:100%;min-height:48px;margin-top:var(--space-3);}
+.ui-v2 .error-msg{display:none;margin-top:var(--space-3);padding:14px 16px;border-radius:var(--radius-md);background:var(--coral-lt);color:var(--coral-dk);font-size:var(--text-small);}
+.ui-v2 .error-msg.show{display:block;}
 
-@media(max-width:700px){.sidebar{display:none;}.main{margin-left:0;padding:16px;}}
+.ui-v2 #resultColumn{min-width:0;border-radius:var(--radius-card);}
+.ui-v2 .result{display:none;border-radius:var(--radius-card);}
+.ui-v2 .result.show{display:flex;flex-direction:column;gap:var(--space-4);}
+#resultColumn:has(.result.show) .placeholder,#resultColumn[aria-busy="true"] .placeholder{display:none;}
+.ui-v2 .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:440px;text-align:center;}
+.ui-v2 .badges{display:flex;flex-wrap:wrap;gap:8px;}
+.ui-v2 .result-title{margin-top:var(--space-4);}
+.ui-v2 .disease-name{font-family:var(--font-display);font-size:var(--text-display-xl);font-weight:700;line-height:1.1;letter-spacing:var(--tracking-display);overflow-wrap:anywhere;}
+.ui-v2 .description{margin-top:var(--space-3);color:var(--text-muted);}
+.ui-v2 .conf-row{display:flex;align-items:baseline;gap:10px;margin-top:var(--space-5);}
+.conf-value{font-family:var(--font-mono);font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;}
+.conf-row span:last-child{color:var(--text-muted);font-size:var(--text-small);}
+.ui-v2 .confidence-bar{height:14px;margin-top:var(--space-3);background:var(--paper-2);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);}
+.confidence-fill{height:100%;background:var(--coral);transition:width var(--dur-slow) var(--ease-out);}
+.healthy .confidence-fill{background:var(--green);}
+.ui-v2 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-5);}
+.ui-v2 .result-row{padding:10px 14px;border-radius:var(--radius-md);background:var(--paper);}
+.ui-v2 .result-label{display:block;color:var(--text-muted);font-family:var(--font-mono);font-size:var(--text-kicker);letter-spacing:var(--tracking-kicker);text-transform:uppercase;}
+.result-value{display:block;font-weight:600;overflow-wrap:anywhere;}
+.ui-v2 .rec-row{display:flex;align-items:center;gap:var(--space-4);padding:12px 0;border-top:1px solid var(--line);}
+.ui-v2 .rec-row:first-of-type{margin-top:var(--space-4);}
+.rec-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:var(--radius-sm);background:var(--green-lt);color:var(--green-dk);}
+.rec-row .key{display:block;color:var(--text-muted);font-size:var(--text-small);}
+.rec-row .val{display:block;font-weight:600;}
+.ui-v2 .precaution{display:flex;align-items:center;gap:var(--space-3);padding:14px 18px;border-radius:var(--radius-card);background:var(--coral-lt);color:var(--coral-dk);}
+.ui-v2 [hidden]{display:none;}
 </style>
 </head>
-<body>
+<body class="ui-v2">
 
+
+<div class="app-shell">
 <aside class="sidebar">
-  <div class="brand">
-    <div class="brand-logo">🌿</div>
-    <div class="brand-name">CropAI</div>
+  <div class="sidebar__logo">
+    <span class="sidebar__mark" data-icon="leaf"></span>
+    <span class="sidebar__name">CropAI</span>
   </div>
-  <nav class="menu">
-    <button class="menu-item" onclick="goToDashboard('dashboard')"><span class="icon">📊</span>Dashboard</button>
-    <button class="menu-item active"><span class="icon">💧</span>Leaf Scan</button>
-    <button class="menu-item" onclick="goToDashboard('weather')"><span class="icon">⛅</span>Weather</button>
-    <button class="menu-item" onclick="goToDashboard('soil')"><span class="icon">🌱</span>Soil Moisture</button>
-    <button class="menu-item" onclick="goToDashboard('finance')"><span class="icon">💲</span>Finance</button>
-    <button class="menu-item" onclick="goToDashboard('prescription')"><span class="icon">💊</span>Prescription</button>
-    <button class="menu-item" onclick="goToDashboard('history')"><span class="icon">📋</span>History</button>
+  <nav class="sidebar__nav">
+    <div class="sidebar__group" data-i18n="grp_field">Field</div>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('dashboard')"><span class="sidebar__icon" data-icon="dashboard"></span><span class="sidebar__label" data-i18n="menu_dashboard">Dashboard</span></button>
+    <button class="sidebar__item menu-item active" aria-current="page"><span class="sidebar__icon" data-icon="scan"></span><span class="sidebar__label" data-i18n="menu_leafscan">Leaf Scan</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('drone')"><span class="sidebar__icon" data-icon="drone"></span><span class="sidebar__label" data-i18n="menu_drone">Drone Scan</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('forecast')"><span class="sidebar__icon" data-icon="activity"></span><span class="sidebar__label" data-i18n="menu_forecast">Disease Forecast</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('outbreakmap')"><span class="sidebar__icon" data-icon="map-pin"></span><span class="sidebar__label" data-i18n="menu_outbreakmap">Outbreak Map</span></button>
+    <div class="sidebar__group" data-i18n="grp_insights">Insights</div>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('weather')"><span class="sidebar__icon" data-icon="cloud"></span><span class="sidebar__label" data-i18n="menu_weather">Weather</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('soil')"><span class="sidebar__icon" data-icon="droplet"></span><span class="sidebar__label" data-i18n="menu_soil">Soil Moisture</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('finance')"><span class="sidebar__icon" data-icon="banknote"></span><span class="sidebar__label" data-i18n="menu_finance">Finance</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('prescription')"><span class="sidebar__icon" data-icon="file-text"></span><span class="sidebar__label" data-i18n="menu_prescription">Prescription</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('analytics')"><span class="sidebar__icon" data-icon="bar-chart"></span><span class="sidebar__label" data-i18n="menu_analytics">Analytics</span></button>
+    <div class="sidebar__group" data-i18n="grp_records">Records</div>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('history')"><span class="sidebar__icon" data-icon="clock"></span><span class="sidebar__label" data-i18n="menu_history">History</span></button>
+    <button class="sidebar__item menu-item" onclick="goToDashboard('settings')"><span class="sidebar__icon" data-icon="settings"></span><span class="sidebar__label" data-i18n="menu_settings">Settings</span></button>
   </nav>
-  <div class="user-card">
-    <div class="avatar" id="userAvatar">U</div>
-    <h4 id="userName">User</h4>
-    <p id="userEmail">user@gmail.com</p>
+  <div class="sidebar__footer">
+    <label class="sidebar__lang"><span data-icon="globe"></span><select data-lang-select aria-label="Language"></select></label>
+    <div class="sidebar__user">
+      <div class="sidebar__avatar" id="userAvatar">U</div>
+      <div>
+        <span class="sidebar__user-name" id="userName">User</span>
+        <span class="sidebar__user-role" id="userEmail">user@gmail.com</span>
+      </div>
+    </div>
   </div>
 </aside>
 
-<main class="main">
+<main class="app-shell__main">
   <div class="topbar">
-    <h1 class="page-title">💧 Leaf Scan</h1>
-    <div class="greeting">Hello, <strong id="greetName">User</strong> 👋</div>
+    <div>
+      <div class="kicker"><span data-i18n="hello">Hello</span>, <strong id="greetName">User</strong></div>
+      <h1 class="page-title display" data-i18n="scan_title">Leaf Scan</h1>
+    </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">Upload a Leaf Image</div>
-    <div class="card-subtitle">Our AI will detect the plant disease and recommend treatment</div>
+  <div class="scan-grid">
+    <div>
+      <div class="scan-panel" id="scanPanel">
+        <span class="corner corner--tl"></span><span class="corner corner--tr"></span><span class="corner corner--bl"></span><span class="corner corner--br"></span>
+        <button type="button" class="panel-empty" id="panelEmpty" onclick="document.getElementById('fileInput').click()">
+          <span data-icon="image" data-size="40"></span>
+          <strong data-i18n="drop_title">Drop a leaf photo here</strong>
+          <span data-i18n="drop_sub">or click to choose a file</span>
+        </button>
+        <div class="frame" id="previewFrame"><img id="preview" alt="Preview"></div>
+        <div class="file-chip mono" id="fileChip"></div>
+      </div>
 
-    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
-      <div class="emoji">📷</div>
-      <div class="title">Click to upload or drag and drop</div>
-      <div class="subtitle">JPG, PNG up to 10MB</div>
+      <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+        <span class="upload-icon" data-icon="upload"></span>
+        <div class="upload-text">
+          <span class="title" data-i18n="scan_another">Scan another leaf</span>
+          <span class="subtitle" data-i18n="file_hint">Drag &amp; drop · JPG, PNG up to 10 MB</span>
+        </div>
+        <button type="button" class="btn btn--outline" id="uploadBtn"><span class="btn__label" data-i18n="upload">Upload</span></button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" onchange="previewImage(event)">
+
+      <button class="btn-primary btn btn--lime" id="detectBtn" onclick="detect()" disabled><span class="btn__label" data-i18n="detect">Detect disease</span></button>
+
+      <div class="error-msg" id="errorMsg" role="alert"></div>
     </div>
-    <input type="file" id="fileInput" accept="image/*" onchange="previewImage(event)">
 
-    <img id="preview" alt="Preview">
+    <div id="resultColumn" data-skeleton="#resultSkeleton">
+      <div class="placeholder card">
+        <span data-icon="scan" data-size="36"></span>
+        <div class="h2" data-i18n="empty_title">No result yet</div>
+        <p class="text-muted" data-i18n="empty_text">Upload a leaf image. The disease and treatment will appear here.</p>
+      </div>
 
-    <button class="btn-primary" id="detectBtn" onclick="detect()" disabled>🔍 Detect Disease</button>
+      <div class="result" id="result">
+        <div class="card" id="diagnosisCard">
+          <div class="badges">
+            <span class="badge" id="statusBadge"></span>
+            <span class="badge badge--moderate" id="plantBadge"></span>
+          </div>
+          <div class="result-title kicker" id="resultTitle"></div>
+          <div class="disease-name" id="rDisease"></div>
+          <p class="description" id="rDescription" hidden></p>
+          <div class="conf-row"><span class="conf-value" id="rConfidence"></span><span data-i18n="confidence">model confidence</span></div>
+          <div class="confidence-bar"><div class="confidence-fill" id="rConfidenceFill" style="width:0;"></div></div>
+          <div class="facts">
+          <div class="result-row"><span class="result-label" data-i18n="plant">Plant</span><span class="result-value" id="rPlant"></span></div>
+          <div class="result-row"><span class="result-label" data-i18n="status">Status</span><span class="result-value" id="rStatus"></span></div>
+          <div class="result-row"><span class="result-label" data-i18n="response">Response</span><span class="result-value" id="rTime"></span></div>
+          </div>
+        </div>
 
-    <div class="error-msg" id="errorMsg"></div>
+        <div class="recommendation card" id="recommendation" style="display:none;">
+          <div class="h2" data-i18n="treatment">Treatment plan</div>
+          <div class="rec-row"><span class="rec-icon" data-icon="flask"></span><div><span class="key" data-i18n="medicine">Medicine</span><span class="val" id="rMedicine"></span></div></div>
+          <div class="rec-row"><span class="rec-icon" data-icon="droplet"></span><div><span class="key" data-i18n="dosage">Dosage</span><span class="val" id="rDosage"></span></div></div>
+          <div class="rec-row"><span class="rec-icon" data-icon="clock"></span><div><span class="key" data-i18n="frequency">Frequency</span><span class="val" id="rFrequency"></span></div></div>
+        </div>
 
-    <div class="result" id="result">
-      <div class="result-title" id="resultTitle"></div>
-      <div class="result-row"><span class="result-label">🌱 Plant</span><span class="result-value" id="rPlant"></span></div>
-      <div class="result-row"><span class="result-label">🦠 Disease</span><span class="result-value" id="rDisease"></span></div>
-      <div class="result-row"><span class="result-label">💊 Status</span><span class="result-value" id="rStatus"></span></div>
-      <div class="result-row"><span class="result-label">📊 Confidence</span><span class="result-value" id="rConfidence"></span></div>
-      <div class="confidence-bar"><div class="confidence-fill" id="rConfidenceFill" style="width:0;"></div></div>
-      <div class="result-row"><span class="result-label">⚡ Response Time</span><span class="result-value" id="rTime"></span></div>
-
-      <div class="recommendation" id="recommendation" style="display:none;">
-        <h4>💊 Treatment Recommendation</h4>
-        <div class="rec-row"><span class="key">Medicine:</span><span class="val" id="rMedicine"></span></div>
-        <div class="rec-row"><span class="key">Dosage:</span><span class="val" id="rDosage"></span></div>
-        <div class="rec-row"><span class="key">Frequency:</span><span class="val" id="rFrequency"></span></div>
-        <div class="rec-row"><span class="key">Precaution:</span><span class="val" id="rPrecaution"></span></div>
-        <div class="rec-row"><span class="key">Severity:</span><span class="val" id="rSeverity"></span></div>
+        <div class="precaution" id="precautionStrip" hidden>
+          <span data-icon="alert-triangle"></span>
+          <div><strong data-i18n="precaution">Precaution</strong>: <span id="rPrecaution"></span></div>
+        </div>
+        <span id="rSeverity" hidden></span>
       </div>
     </div>
   </div>
 </main>
+</div>
 
+<template id="resultSkeleton">
+  <div class="card">
+    <div style="width:180px;height:24px" data-skeleton-block></div>
+    <div style="width:70%;height:56px;margin-top:24px" data-skeleton-block></div>
+    <div style="width:160px;height:48px;margin-top:24px" data-skeleton-block></div>
+    <div style="width:100%;height:14px;margin-top:12px" data-skeleton-block></div>
+    <div style="width:100%;height:60px;margin-top:24px" data-skeleton-block></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="width:200px;height:26px" data-skeleton-block></div>
+    <div style="width:100%;height:44px;margin-top:20px" data-skeleton-block></div>
+    <div style="width:100%;height:44px;margin-top:12px" data-skeleton-block></div>
+  </div>
+</template>
+
+<script src="js/icons.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/i18n.js"></script>
 <script>
 // Auth check
 if(sessionStorage.getItem('cropai_loggedIn') !== 'true'){
@@ -165,72 +236,149 @@ document.getElementById('userAvatar').textContent = userName.charAt(0).toUpperCa
 
 let selectedFile = null;
 let imageDataUrl = null;
+let lastResult = null;
 
 function previewImage(e){
   selectedFile = e.target.files[0];
   if(!selectedFile) return;
+  const file = selectedFile;
   const reader = new FileReader();
-  reader.onload = function(ev){
-    imageDataUrl = ev.target.result;
-    const preview = document.getElementById('preview');
-    preview.src = imageDataUrl;
-    preview.style.display = 'block';
-    document.getElementById('detectBtn').disabled = false;
-    document.getElementById('result').classList.remove('show');
-    document.getElementById('errorMsg').classList.remove('show');
-  };
+  const read = new Promise((resolve, reject) => {
+    reader.onload = function(ev){
+      imageDataUrl = ev.target.result;
+      const preview = document.getElementById('preview');
+      preview.onload = fitPreview;
+      preview.src = imageDataUrl;
+      preview.style.display = 'block';
+      document.getElementById('previewFrame').style.display = 'block';
+      document.getElementById('panelEmpty').hidden = true;
+      document.getElementById('fileChip').textContent = file.name + ' · ' + fileSize(file.size);
+      document.getElementById('detectBtn').disabled = false;
+      document.getElementById('result').classList.remove('show');
+      document.getElementById('errorMsg').classList.remove('show');
+      clearBox();
+      lastResult = null;
+      resolve();
+    };
+    reader.onerror = () => reject(reader.error);
+  });
+  const uploadBtn = document.getElementById('uploadBtn');
+  Motion.progressButton(uploadBtn, read).catch(() => {});
+  reader.onprogress = ev => { if(ev.lengthComputable) Motion.progress(uploadBtn, ev.loaded / ev.total); };
   reader.readAsDataURL(selectedFile);
+}
+
+function fileSize(bytes){
+  return bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// Size the image to the panel so the detection box can be placed in percentages.
+function fitPreview(){
+  const img = document.getElementById('preview');
+  const panel = document.getElementById('scanPanel');
+  if(!img.naturalWidth) return;
+  const scale = Math.min((panel.clientWidth - 48) / img.naturalWidth, (panel.clientHeight - 48) / img.naturalHeight);
+  img.style.width = Math.round(img.naturalWidth * scale) + 'px';
+  img.style.height = Math.round(img.naturalHeight * scale) + 'px';
+}
+window.addEventListener('resize', fitPreview);
+
+function clearBox(){
+  document.querySelectorAll('.det-box').forEach(n => n.remove());
+}
+
+// Drawn only when the API returns a box: [x, y, width, height] or {x, y, width, height},
+// as fractions of the image or in image pixels.
+function drawBox(data){
+  clearBox();
+  const raw = data.bounding_box || data.bbox;
+  if(!raw) return;
+  let box = Array.isArray(raw) ? raw : [raw.x, raw.y, raw.width, raw.height];
+  if(box.length !== 4 || box.some(v => !isFinite(v))) return;
+  const img = document.getElementById('preview');
+  if(box.some(v => v > 1)) box = [box[0] / img.naturalWidth, box[1] / img.naturalHeight, box[2] / img.naturalWidth, box[3] / img.naturalHeight];
+  const node = document.createElement('div');
+  node.className = 'det-box';
+  ['left','top','width','height'].forEach((side, i) => node.style[side] = (box[i] * 100) + '%');
+  const label = document.createElement('span');
+  label.textContent = data.disease;
+  node.appendChild(label);
+  document.getElementById('previewFrame').appendChild(node);
 }
 
 // Drag and drop
 const uploadArea = document.getElementById('uploadArea');
-['dragover','dragenter'].forEach(ev=>uploadArea.addEventListener(ev,e=>{e.preventDefault();uploadArea.classList.add('dragover');}));
-['dragleave','drop'].forEach(ev=>uploadArea.addEventListener(ev,e=>{e.preventDefault();uploadArea.classList.remove('dragover');}));
-uploadArea.addEventListener('drop',e=>{
-  e.preventDefault();
-  const file = e.dataTransfer.files[0];
-  if(file){
-    document.getElementById('fileInput').files = e.dataTransfer.files;
-    previewImage({target:{files:[file]}});
-  }
+[uploadArea, document.getElementById('scanPanel')].forEach(zone => {
+  ['dragover','dragenter'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add('dragover');}));
+  ['dragleave','drop'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove('dragover');}));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if(file){
+      document.getElementById('fileInput').files = e.dataTransfer.files;
+      previewImage({target:{files:[file]}});
+    }
+  });
 });
+
+// POST the image with XHR so the button can show real upload progress.
+function sendPrediction(formData, btn){
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', 'http://localhost:8000/predict');
+    xhr.timeout = 30000; // 30 second timeout
+    xhr.upload.addEventListener('progress', e => { if(e.lengthComputable) Motion.progress(btn, e.loaded / e.total); });
+    xhr.upload.addEventListener('load', () => Motion.progress(btn, null));
+    xhr.onload = () => {
+      if(xhr.status < 200 || xhr.status >= 300) return reject(new Error(`Server returned ${xhr.status}: ${xhr.statusText}`));
+      try {
+        const data = JSON.parse(xhr.responseText);
+        if(data.status !== 'success') throw new Error(data.message || 'Prediction failed - status not success');
+        resolve(data);
+      } catch(err){ reject(err); }
+    };
+    xhr.onerror = () => reject(new Error('Failed to fetch'));
+    xhr.ontimeout = () => reject(Object.assign(new Error('timeout'), {name: 'AbortError'}));
+    xhr.send(formData);
+  });
+}
+
+function setDetectLabel(key){
+  const label = document.querySelector('#detectBtn .btn__label');
+  label.dataset.i18n = key;
+  label.textContent = CropI18n.t(key);
+}
 
 async function detect(){
   if(!selectedFile) return;
 
   const btn = document.getElementById('detectBtn');
+  if(btn.disabled) return;
   const errMsg = document.getElementById('errorMsg');
+  const column = document.getElementById('resultColumn');
   errMsg.classList.remove('show');
+  errMsg.removeAttribute('style');
   btn.classList.add('loading');
   btn.disabled = true;
-  btn.textContent = 'Analyzing';
+  setDetectLabel('analyzing');
+  lastResult = null;
 
   const formData = new FormData();
   formData.append('file', selectedFile);
 
-  // Add timeout to prevent hanging
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('rConfidenceFill').style.width = '0';
+  clearBox();
+  Motion.skeleton.start(column);
+
+  // The button follows this promise: check mark on success, flash and shake on failure.
+  let done, failed;
+  Motion.progressButton(btn, new Promise((ok, no) => { done = ok; failed = no; })).catch(() => {});
 
   try {
-    const res = await fetch('http://localhost:8000/predict', {
-      method: 'POST',
-      body: formData,
-      mode: 'cors',
-      signal: controller.signal
-    });
-    clearTimeout(timeoutId);
-
-    if(!res.ok){
-      throw new Error(`Server returned ${res.status}: ${res.statusText}`);
-    }
-
-    const data = await res.json();
+    const data = await sendPrediction(formData, btn);
     console.log('Prediction response:', data);
-
-    if(data.status !== 'success'){
-      throw new Error(data.message || 'Prediction failed - status not success');
-    }
+    done(true);
 
     // Apply confidence threshold setting
     const settings = getUserSettings();
@@ -238,12 +386,16 @@ async function detect(){
     const confidence = parseFloat(data.confidence);
 
     if(confidence < threshold){
+      Motion.skeleton.handoff(column);
       errMsg.textContent = `⚠️ Confidence ${data.confidence} is below your threshold (${threshold}%). Try a clearer image. (Change threshold in Settings → Detection)`;
       errMsg.classList.add('show');
-      errMsg.style.background = '#fef3c7';
-      errMsg.style.color = '#92400e';
+      errMsg.style.background = 'var(--amber-lt)';
+      errMsg.style.color = 'var(--amber-dk)';
     } else {
+      lastResult = data;
       showResult(data);
+      drawBox(data);
+      reveal(column, data.health_status === 'Healthy');
 
       // Apply auto-save setting
       if(settings.autoSave !== false){
@@ -252,7 +404,8 @@ async function detect(){
     }
 
   } catch(err){
-    clearTimeout(timeoutId);
+    failed(err);
+    Motion.skeleton.handoff(column);
     console.error('Detection error:', err);
 
     let errorMessage = '❌ Error: ';
@@ -268,13 +421,19 @@ async function detect(){
     errMsg.textContent = errorMessage;
     errMsg.style.whiteSpace = 'pre-wrap';
     errMsg.classList.add('show');
-    errMsg.style.background = '#fee2e2';
-    errMsg.style.color = '#991b1b';
   }
 
   btn.classList.remove('loading');
   btn.disabled = false;
-  btn.textContent = '🔍 Detect Disease';
+  setDetectLabel('detect');
+}
+
+// Stage the result, hand the skeleton over to it, then pulse.
+async function reveal(column, healthy){
+  const staged = Motion.stage(column, {trap:false, lift:false});
+  await Motion.skeleton.handoff(column);
+  await Motion.pulse(document.getElementById('diagnosisCard'), healthy ? 'green' : 'coral');
+  setTimeout(staged.close, 250);
 }
 
 function getUserSettings(){
@@ -289,10 +448,21 @@ function showResult(data){
   const showTech = settings.showTech !== false;
 
   result.className = 'result show ' + (isHealthy ? 'healthy' : 'diseased');
-  document.getElementById('resultTitle').textContent = isHealthy ? '✅ Plant is Healthy!' : '⚠️ Disease Detected!';
+  document.getElementById('resultTitle').textContent = CropI18n.t(isHealthy ? 'r_healthy' : 'r_diseased');
   document.getElementById('rPlant').textContent = data.plant;
   document.getElementById('rDisease').textContent = data.disease;
-  document.getElementById('rStatus').textContent = data.health_status;
+  const statusText = CropI18n.t(isHealthy ? 'st_healthy' : 'st_diseased');
+  document.getElementById('rStatus').textContent = statusText;
+
+  const extra = data.recommendation || {};
+  const badge = document.getElementById('statusBadge');
+  badge.className = 'badge ' + (isHealthy ? 'badge--healthy' : 'badge--critical');
+  badge.textContent = statusText + (extra.severity ? ' · ' + extra.severity : '');
+  document.getElementById('plantBadge').textContent = data.plant;
+  const description = document.getElementById('rDescription');
+  description.textContent = data.description || '';
+  description.hidden = !data.description;
+  document.getElementById('precautionStrip').hidden = isHealthy || !extra.precaution;
   document.getElementById('rConfidence').textContent = data.confidence;
 
   // Hide technical details if user disabled
@@ -409,6 +579,9 @@ function saveToHistory(data){
   };
   img.src = imageDataUrl;
 }
+
+CropIcons.render(document);
+CropI18n.onChange(() => { if(lastResult) showResult(lastResult); });
 </script>
 
 </body>

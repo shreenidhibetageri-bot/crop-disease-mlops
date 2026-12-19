@@ -1,0 +1,98 @@
+/*
+  CropAI design tokens, "Field Ink".
+  Flat: no gradients, glows or drop shadows. Use 1px borders for separation.
+  Status colours (green, coral, amber, sky) carry meaning only, never decoration.
+  This file holds custom properties only, so loading it restyles nothing.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&display=swap');
+
+:root {
+  /* Neutrals */
+  --ink: #0D0F0C;
+  --ink-2: #23281F;
+  --paper: #F4F2EC;
+  --paper-2: #EAE7DE;
+  --surface: #FFFFFF;
+  --line: #E3E0D6;
+
+  /* Text */
+  --text: #0D0F0C;
+  --text-muted: #5B5F57;
+  --text-faint: #B9BDB2; /* only on ink backgrounds */
+
+  /* Hero action, always with --ink text */
+  --lime: #C6F432;
+
+  /* Status: base, dark (text), light (background) */
+  --green: #00A65A;
+  --green-dk: #006B3A;
+  --green-lt: #DDF5E7;
+  --coral: #FF4D2E;
+  --coral-dk: #B42318;
+  --coral-lt: #FFE3DC;
+  --amber: #FFB020;
+  --amber-dk: #8A5300;
+  --amber-lt: #FFF0CC;
+  --sky: #3D7BFF;
+  --sky-dk: #1D4ED8;
+  --sky-lt: #E0EAFF;
+
+  /* Font families. Noto Sans covers the Indian scripts the Latin fonts lack. */
+  --font-indic: "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Gujarati";
+  --font-display: "Bricolage Grotesque", var(--font-indic), system-ui, sans-serif;
+  --font-ui: "Geist", var(--font-indic), system-ui, sans-serif;
+  --font-mono: "Geist Mono", var(--font-indic), ui-monospace, Consolas, monospace;
+
+  /* Type scale */
+  --text-display-xl: 56px;
+  --text-display-lg: 40px;
+  --text-display-md: 32px;
+  --text-h2-lg: 22px;
+  --text-h2: 20px;
+  --text-body: 15px;
+  --leading-body: 23px;
+  --text-small: 13px;
+  --text-kicker: 11px;
+  --tracking-display: -0.03em;
+  --tracking-kicker: 0.08em;
+
+  /* Radius */
+  --radius-sm: 10px;    /* nav, inputs */
+  --radius-md: 12px;    /* buttons, inputs */
+  --radius-lg: 16px;    /* small cards */
+  --radius-card: 20px;  /* cards */
+  --radius-panel: 24px; /* large panels */
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+
+  /* Layout */
+  --sidebar-width: 264px;
+
+  /* Motion. Nothing is longer than --dur-slow, except hold-to-confirm. */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0.01ms;
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}

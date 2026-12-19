@@ -11,259 +11,222 @@
 <!-- EmailJS for real email OTP -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/motion.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Inter',sans-serif;}
-body{min-height:100vh;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow-x:hidden;}
-body::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(16,185,129,0.15),transparent);border-radius:50%;animation:float 8s ease-in-out infinite;}
-body::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(5,150,105,0.15),transparent);border-radius:50%;animation:float 8s ease-in-out infinite reverse;}
-@keyframes float{0%,100%{transform:translate(0,0);}50%{transform:translate(50px,30px);}}
+/* zero specificity, so motion.css keeps its own margins and padding */
+:where(.ui-v2 *){margin:0;padding:0;box-sizing:border-box;}
+.ui-v2{min-height:100vh;}
+.login-wrapper{display:grid;grid-template-columns:800px minmax(0,1fr);min-height:100vh;}
 
-.login-wrapper{display:grid;grid-template-columns:1fr 1fr;max-width:1100px;width:100%;background:#fff;border-radius:24px;box-shadow:0 25px 70px rgba(0,0,0,0.15);overflow:hidden;position:relative;z-index:10;}
+.ui-v2 .brand-side{position:sticky;top:0;align-self:start;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-6);padding:56px;background:var(--ink);color:var(--surface);}
+.brand-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:24px;font-weight:700;}
+.logo-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--radius-sm);background:var(--lime);color:var(--ink);}
+.ui-v2 .brand-title{font-family:var(--font-display);font-size:72px;font-weight:700;line-height:1.14;letter-spacing:var(--tracking-display);}
+.brand-title .line{display:block;}
+.ui-v2 .brand-hl{display:inline-block;padding:0 14px;border-radius:14px;background:var(--lime);color:var(--ink);}
+html:not([lang="en"]) .brand-title{font-size:50px;line-height:1.35;letter-spacing:0;}
+.ui-v2 .brand-subtitle{max-width:540px;margin-top:var(--space-5);color:var(--text-faint);font-size:18px;line-height:1.6;}
+.ui-v2 .brand-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4);}
+.ui-v2 .brand-stat{padding:var(--space-5);border-radius:var(--radius-card);background:var(--ink-2);}
+.brand-stat strong{display:block;font-family:var(--font-mono);font-size:32px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.brand-stat:first-child strong{color:var(--lime);}
+.brand-stat span{color:var(--text-faint);font-size:var(--text-small);}
 
-.brand-side{background:linear-gradient(135deg,#10b981 0%,#059669 50%,#065f46 100%);color:#fff;padding:50px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
-.brand-side::before{content:'🌿';position:absolute;font-size:300px;opacity:0.08;top:-30px;right:-30px;}
-.brand-side::after{content:'🍃';position:absolute;font-size:200px;opacity:0.08;bottom:-30px;left:-30px;}
-.brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:30px;position:relative;z-index:2;}
-.logo-icon{width:50px;height:50px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;}
-.logo-text{font-size:24px;font-weight:800;}
-.brand-content{position:relative;z-index:2;}
-.brand-title{font-size:36px;font-weight:800;line-height:1.2;margin-bottom:20px;}
-.brand-subtitle{font-size:16px;line-height:1.6;opacity:0.95;margin-bottom:30px;}
-.features-list{display:flex;flex-direction:column;gap:14px;}
-.feature-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,0.12);border-radius:10px;transition:all 0.3s;}
-.feature-item:hover{background:rgba(255,255,255,0.2);transform:translateX(5px);}
-.feature-icon{font-size:22px;}
-.feature-text{font-size:13px;font-weight:600;}
-.brand-footer{position:relative;z-index:2;font-size:12px;opacity:0.8;margin-top:30px;}
-.brand-footer strong{color:#fde68a;}
-
-.form-side{padding:40px;display:flex;flex-direction:column;justify-content:center;position:relative;}
-.form-header{margin-bottom:24px;}
-.form-title{font-size:28px;font-weight:800;color:#111827;margin-bottom:6px;}
-.form-subtitle{font-size:14px;color:#6b7280;}
-
-.auth-tabs{display:flex;background:#f3f4f6;border-radius:12px;padding:4px;margin-bottom:24px;}
-.auth-tab{flex:1;padding:11px;border:none;background:transparent;font-size:14px;font-weight:600;color:#6b7280;cursor:pointer;border-radius:8px;transition:all 0.3s;}
-.auth-tab.active{color:#10b981;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
-
-.social-buttons{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
-.google-btn{width:100%;padding:13px;background:#fff;border:2px solid #e5e7eb;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-size:14px;font-weight:600;color:#374151;transition:all 0.2s;}
-.google-btn:hover{background:#f9fafb;border-color:#d1d5db;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.05);}
-.google-btn svg{width:22px;height:22px;}
-
-.apple-btn{width:100%;padding:13px;background:#000;border:2px solid #000;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;transition:all 0.2s;}
-.apple-btn:hover{background:#1f2937;border-color:#1f2937;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.15);}
-.apple-btn svg{width:22px;height:22px;}
-
-.divider{display:flex;align-items:center;gap:14px;margin:18px 0;color:#9ca3af;font-size:12px;}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e5e7eb;}
-
-.form-group{margin-bottom:14px;}
-.form-label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;}
-.form-input{width:100%;padding:12px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;transition:all 0.2s;background:#fff;outline:none;}
-.form-input:focus{border-color:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.1);}
-.form-input.error{border-color:#ef4444;background:#fef2f2;}
-
-.password-wrap{position:relative;}
-.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6b7280;font-size:18px;}
-
-.strength-meter{display:flex;gap:4px;margin-top:6px;}
-.strength-bar{flex:1;height:4px;background:#e5e7eb;border-radius:2px;transition:background 0.3s;}
-.strength-bar.weak{background:#ef4444;}
-.strength-bar.medium{background:#f59e0b;}
-.strength-bar.strong{background:#10b981;}
-.strength-text{font-size:11px;color:#6b7280;margin-top:4px;font-weight:600;}
-
-.error-msg{font-size:12px;color:#ef4444;margin-top:4px;display:none;}
-.error-msg.show{display:block;}
-
-.submit-btn{width:100%;padding:13px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:8px;box-shadow:0 4px 12px rgba(16,185,129,0.3);}
-.submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(16,185,129,0.4);}
-.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
-
-.forgot-link{display:block;text-align:right;font-size:12px;color:#10b981;font-weight:600;margin-top:-8px;margin-bottom:14px;cursor:pointer;background:none;border:none;width:100%;padding:0;}
-.forgot-link:hover{text-decoration:underline;}
-
-.remember-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
-.checkbox-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;}
-.checkbox-wrap input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#10b981;}
-.checkbox-wrap label{font-size:13px;color:#374151;cursor:pointer;}
-
-.form-footer{text-align:center;font-size:13px;color:#6b7280;margin-top:18px;}
-.form-footer a{color:#10b981;font-weight:600;cursor:pointer;background:none;border:none;}
-.form-footer a:hover{text-decoration:underline;}
-
+.ui-v2 .form-side{position:relative;display:flex;align-items:center;justify-content:center;padding:88px 16px 56px;}
+.ui-v2 .lang-pill{position:absolute;top:28px;right:32px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface);}
+.lang-pill select{border:0;background:transparent;padding:9px 6px;font-size:var(--text-small);font-weight:600;color:var(--ink);cursor:pointer;}
+.ui-v2 .form-box{display:flex;flex-direction:column;width:448px;max-width:100%;padding:24px;border-radius:var(--radius-panel);}
+.ui-v2 .form-header{margin-bottom:var(--space-6);}
+.form-title{font-family:var(--font-display);font-size:var(--text-display-lg);font-weight:700;line-height:1.2;letter-spacing:var(--tracking-display);}
+.form-subtitle{color:var(--text-muted);}
+html:not([lang="en"]) .form-title{font-size:32px;line-height:1.35;letter-spacing:0;}
 .form-section{display:none;}
-.form-section.active{display:block;animation:slideIn 0.3s;}
-@keyframes slideIn{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+.form-section.active{display:block;}
+.ui-v2 .form-group{margin-bottom:var(--space-4);}
+.form-label{display:block;margin-bottom:6px;font-size:var(--text-small);font-weight:600;}
+.ui-v2 .label-row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);}
+.ui-v2 .forgot-link{border:0;background:none;color:var(--green-dk);font-size:var(--text-small);font-weight:600;cursor:pointer;margin-bottom:6px;}
+.ui-v2 .input.error{border-color:var(--coral);background:var(--coral-lt);}
+.password-wrap{position:relative;}
+.ui-v2 .password-wrap .input{padding-right:48px;}
+.ui-v2 .password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:var(--radius-sm);background:none;color:var(--text-muted);cursor:pointer;}
+.ui-v2 .strength-meter{display:flex;gap:4px;margin-top:8px;}
+.strength-bar{flex:1;height:4px;border-radius:2px;background:var(--line);}
+.strength-bar.weak{background:var(--coral);}
+.strength-bar.medium{background:var(--amber);}
+.strength-bar.strong{background:var(--green);}
+.ui-v2 .strength-text{margin-top:4px;color:var(--text-muted);font-size:12px;font-weight:600;}
+.ui-v2 .error-msg{display:none;margin-top:6px;color:var(--coral-dk);font-size:var(--text-small);font-weight:600;}
+.ui-v2 .error-msg.show{display:block;}
+.ui-v2 .checkbox-wrap{display:flex;align-items:center;gap:8px;margin-bottom:var(--space-4);font-size:var(--text-small);}
+.checkbox-wrap input{width:16px;height:16px;flex:none;accent-color:var(--ink);cursor:pointer;}
+.checkbox-wrap label{cursor:pointer;}
+.ui-v2 .btn--block{width:100%;min-height:48px;}
+.ui-v2 .divider{display:flex;align-items:center;gap:14px;margin:var(--space-5) 0;color:var(--text-muted);font-size:var(--text-small);}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line);}
+.ui-v2 .social-buttons{display:flex;flex-direction:column;gap:10px;}
+.social-buttons svg{width:20px;height:20px;flex:none;}
+.ui-v2 .form-footer{display:none;margin-top:var(--space-5);text-align:center;color:var(--text-muted);font-size:var(--text-small);}
+.form-box:has(#loginSection.active) .form-footer--login,.form-box:has(#signupSection.active) .form-footer--signup{display:block;}
+.ui-v2 .link{border:0;background:none;color:var(--green-dk);font-weight:600;cursor:pointer;font-size:inherit;}
+.ui-v2 .link:hover{text-decoration:underline;}
+.ui-v2 .pro-banner{display:flex;gap:12px;align-items:center;margin-bottom:var(--space-5);padding:14px 16px;border-radius:var(--radius-md);background:var(--amber-lt);color:var(--ink);font-size:var(--text-small);}
+.pro-title{font-weight:700;}
+.ui-v2 .attribution{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:11px;}
 
-.toast{position:fixed;top:24px;right:24px;background:#10b981;color:#fff;padding:14px 22px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.15);transform:translateX(120%);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);z-index:10000;max-width:350px;}
-.toast.show{transform:translateX(0);}
-.toast.error{background:#ef4444;}
-.toast.warning{background:#f59e0b;}
+.ui-v2 .toast{position:fixed;top:24px;right:24px;z-index:var(--z-toast);max-width:360px;padding:14px 20px;border-radius:var(--radius-md);border-left:4px solid var(--lime);background:var(--ink);color:var(--surface);font-size:14px;font-weight:600;transform:translateX(140%);visibility:hidden;transition:transform var(--dur-slow) var(--ease-out),visibility 0s var(--dur-slow);}
+.ui-v2 .toast.show{transform:none;visibility:visible;transition:transform var(--dur-slow) var(--ease-out);}
+.ui-v2 .toast.error{border-color:var(--coral);}
+.ui-v2 .toast.warning{border-color:var(--amber);}
 
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);}
+.modal-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(13,15,12,.5);backdrop-filter:blur(4px);}
 .modal-overlay.show{display:flex;}
-.modal{background:#fff;border-radius:20px;padding:30px;max-width:420px;width:90%;box-shadow:0 25px 70px rgba(0,0,0,0.25);animation:popIn 0.3s;}
-@keyframes popIn{from{opacity:0;transform:scale(0.9);}to{opacity:1;transform:scale(1);}}
-.modal-header{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
-.modal-icon{width:50px;height:50px;background:#d1fae5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;}
-.modal-title{font-size:20px;font-weight:800;color:#111827;}
-.modal-subtitle{font-size:13px;color:#6b7280;margin-bottom:18px;}
+.ui-v2 .modal{width:440px;max-height:calc(100vh - 48px);overflow:auto;padding:var(--space-7);border-radius:var(--radius-panel);background:var(--surface);}
 .modal-step{display:none;}
 .modal-step.active{display:block;}
-.modal-btn-row{display:flex;gap:10px;margin-top:18px;}
-.modal-btn{flex:1;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
-.modal-btn.primary{background:linear-gradient(135deg,#10b981,#059669);color:#fff;}
-.modal-btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,185,129,0.3);}
-.modal-btn.secondary{background:#f3f4f6;color:#374151;}
-.modal-btn.secondary:hover{background:#e5e7eb;}
+.ui-v2 .modal-header{display:flex;align-items:center;gap:14px;margin-bottom:var(--space-4);}
+.modal-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:var(--radius-sm);background:var(--green-lt);color:var(--green-dk);}
+.modal-title{font-family:var(--font-display);font-size:var(--text-h2);font-weight:600;}
+.ui-v2 .modal-subtitle{margin-bottom:var(--space-5);color:var(--text-muted);font-size:14px;}
+.ui-v2 .modal-btn-row{display:flex;gap:10px;margin-top:var(--space-5);}
+.ui-v2 .modal-btn-row .btn{flex:1;}
+.ui-v2 .otp-container{display:flex;justify-content:center;gap:8px;margin:14px 0;}
+.ui-v2 .otp-input{width:48px;height:54px;border:1px solid var(--line);border-radius:var(--radius-sm);text-align:center;font-family:var(--font-mono);font-size:22px;font-weight:700;}
+.ui-v2 .otp-input:focus{outline:2px solid var(--ink);border-color:var(--ink);box-shadow:none;}
+.ui-v2 .otp-note{margin:10px 0;text-align:center;color:var(--text-muted);font-size:12px;}
+.otp-note strong{font-size:14px;}
 
-.otp-container{display:flex;gap:8px;justify-content:center;margin:14px 0;}
-.otp-input{width:48px;height:54px;text-align:center;font-size:22px;font-weight:700;border:2px solid #e5e7eb;border-radius:10px;outline:none;transition:all 0.2s;}
-.otp-input:focus{border-color:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.1);}
-
-.pro-banner{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#78350f;padding:14px 18px;border-radius:12px;margin-bottom:20px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;}
-.pro-banner .crown{font-size:24px;}
-.pro-banner .pro-title{font-weight:800;font-size:14px;color:#451a03;}
-
-.spinner{width:20px;height:20px;border:3px solid #e5e7eb;border-top-color:#10b981;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px;}
-@keyframes spin{to{transform:rotate(360deg);}}
-
-@media(max-width:900px){
-  .login-wrapper{grid-template-columns:1fr;max-width:450px;}
-  .brand-side{padding:30px;text-align:center;}
-  .brand-side .features-list{display:none;}
-  .brand-title{font-size:26px;}
-  .form-side{padding:28px 24px;}
-}
+/* entrance: 130ms each, the last one starts at 90ms = 220ms in total */
+.enter{animation:enter 130ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 18ms);}
+@keyframes enter{from{opacity:0;translate:0 10px;}}
+[data-motion="reduced"] .enter{animation:none;}
 </style>
 </head>
-<body>
+<body class="ui-v2">
+
 
 <div class="login-wrapper">
   <div class="brand-side">
-    <div class="brand-logo">
-      <div class="logo-icon">🌿</div>
-      <div class="logo-text">CropAI</div>
+    <div class="brand-logo enter" style="--i:0"><span class="logo-icon" data-icon="leaf"></span>CropAI</div>
+    <div class="enter" style="--i:1">
+      <h1 class="brand-title"><span class="line" data-i18n="brand_h1">Spot crop disease</span><span data-i18n="brand_in">in</span> <span class="brand-hl" data-i18n="brand_hl">one photo.</span></h1>
+      <p class="brand-subtitle" data-i18n="brand_sub">Upload a leaf, get the disease, the medicine and the dose in under a second. In 8 Indian languages.</p>
     </div>
-    <div class="brand-content">
-      <div class="brand-title">Smart Agriculture, Powered by AI</div>
-      <div class="brand-subtitle">Join thousands of farmers using AI to detect crop diseases and grow healthier crops with our Kubernetes-powered platform.</div>
-      <div class="features-list">
-        <div class="feature-item"><span class="feature-icon">🔬</span><span class="feature-text">97.76% accurate disease detection</span></div>
-        <div class="feature-item"><span class="feature-icon">🌍</span><span class="feature-text">8 Indian languages supported</span></div>
-        <div class="feature-item"><span class="feature-icon">🚁</span><span class="feature-text">Drone bulk image processing</span></div>
-        <div class="feature-item"><span class="feature-icon">🔮</span><span class="feature-text">AI-powered disease forecasting</span></div>
-        <div class="feature-item"><span class="feature-icon">🎙️</span><span class="feature-text">Voice assistant for farmers</span></div>
-      </div>
+    <div class="brand-stats enter" style="--i:2">
+      <div class="brand-stat"><strong>97.76%</strong><span data-i18n="stat_acc">test accuracy</span></div>
+      <div class="brand-stat"><strong>38</strong><span data-i18n="stat_cls">disease classes</span></div>
+      <div class="brand-stat"><strong>0.098 s</strong><span data-i18n="stat_scan">per scan</span></div>
     </div>
-    <div class="brand-footer">🏆 <strong>Trusted by 10,000+ farmers</strong> · 🇮🇳 Made in India · 🌱 Sustainable Agriculture</div>
   </div>
 
   <div class="form-side">
-    <div class="form-header">
-      <div class="form-title" id="formTitle">Welcome Back!</div>
-      <div class="form-subtitle" id="formSubtitle">Sign in to continue your farming journey</div>
-    </div>
+    <div class="lang-pill enter" style="--i:0"><span data-icon="globe"></span><select data-lang-select aria-label="Language"></select></div>
+    <div class="form-box">
+      <div class="form-header enter" style="--i:1">
+        <div class="form-title" id="formTitle">Welcome back</div>
+        <div class="form-subtitle" id="formSubtitle">Log in to check your fields.</div>
+      </div>
 
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
-      <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
-    </div>
+      <div class="auth-tabs" hidden>
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+      </div>
 
-    <div class="social-buttons">
-      <button class="google-btn" onclick="signInWithGoogle()">
-        <svg viewBox="0 0 24 24">
+      <div class="form-section active enter" id="loginSection" style="--i:2">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail" data-i18n="email">Email address</label>
+          <input type="email" class="form-input input" id="loginEmail" placeholder="you@gmail.com" autocomplete="email">
+          <div class="error-msg" id="loginEmailErr" role="alert"></div>
+        </div>
+        <div class="form-group">
+          <div class="label-row">
+            <label class="form-label" for="loginPassword" data-i18n="password">Password</label>
+            <button type="button" class="forgot-link" onclick="openForgotPassword()" data-i18n="forgot">Forgot?</button>
+          </div>
+          <div class="password-wrap">
+            <input type="password" class="form-input input" id="loginPassword" placeholder="Enter password" data-i18n-ph="ph_password" autocomplete="current-password">
+            <button type="button" class="password-toggle" aria-label="Show password" onclick="togglePassword('loginPassword',this)"><span data-icon="eye"></span></button>
+          </div>
+          <div class="error-msg" id="loginPassErr" role="alert"></div>
+        </div>
+        <div class="checkbox-wrap">
+          <input type="checkbox" id="rememberMe" checked>
+          <label for="rememberMe" data-i18n="remember">Remember me for 30 days</label>
+        </div>
+        <button class="submit-btn btn btn--lime btn--block" onclick="doLogin()" id="loginBtn" data-magnetic><span class="btn__label" data-i18n="login_btn">Log in</span></button>
+      </div>
+
+      <div class="form-section" id="signupSection">
+        <div class="pro-banner">
+          <span data-icon="sparkle"></span>
+          <div>
+            <div class="pro-title" data-i18n="pro_title">Get 7 days of Pro free</div>
+            <div data-i18n="pro_text">Unlock GPT-4 chatbot, drone scan, satellite view &amp; more</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupName" data-i18n="full_name">Full name</label>
+          <input type="text" class="form-input input" id="signupName" placeholder="John Doe" autocomplete="name">
+          <div class="error-msg" id="signupNameErr" role="alert"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupEmail" data-i18n="email">Email address</label>
+          <input type="email" class="form-input input" id="signupEmail" placeholder="you@gmail.com" autocomplete="email" onblur="checkEmailAvailability()">
+          <div class="error-msg" id="signupEmailErr" role="alert"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupPhone" data-i18n="phone">Phone number (optional)</label>
+          <input type="tel" class="form-input input" id="signupPhone" placeholder="+91 9876543210" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupPassword" data-i18n="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" class="form-input input" id="signupPassword" placeholder="Min 6 characters" data-i18n-ph="ph_min6" autocomplete="new-password" oninput="checkPasswordStrength()">
+            <button type="button" class="password-toggle" aria-label="Show password" onclick="togglePassword('signupPassword',this)"><span data-icon="eye"></span></button>
+          </div>
+          <div class="strength-meter">
+            <div class="strength-bar" id="bar1"></div>
+            <div class="strength-bar" id="bar2"></div>
+            <div class="strength-bar" id="bar3"></div>
+            <div class="strength-bar" id="bar4"></div>
+          </div>
+          <div class="strength-text" id="strengthText">Password strength</div>
+          <div class="error-msg" id="signupPassErr" role="alert"></div>
+        </div>
+        <div class="checkbox-wrap">
+          <input type="checkbox" id="agreeTerms">
+          <label for="agreeTerms" data-i18n="agree">I agree to the Terms &amp; Privacy</label>
+        </div>
+        <button class="submit-btn btn btn--lime btn--block" onclick="doSignup()" id="signupBtn" data-magnetic><span class="btn__label" data-i18n="create_btn">Create account</span></button>
+      </div>
+
+      <div class="enter" style="--i:3">
+        <div class="divider" data-i18n="or">or</div>
+        <div class="social-buttons">
+          <button class="google-btn btn btn--outline btn--block" onclick="signInWithGoogle()">
+            <svg viewBox="0 0 24 24">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
           <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
           <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
         </svg>
-        Continue with Google
-      </button>
-
-      <button class="apple-btn" onclick="signInWithApple()">
-        <svg viewBox="0 0 24 24" fill="currentColor">
+            <span class="btn__label" data-i18n="google">Continue with Google</span>
+          </button>
+          <button class="apple-btn btn btn--outline btn--block" onclick="signInWithApple()">
+            <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
         </svg>
-        Continue with Apple
-      </button>
-    </div>
+            <span class="btn__label" data-i18n="apple">Continue with Apple</span>
+          </button>
+        </div>
+      </div>
 
-    <div class="divider">OR USE EMAIL</div>
-
-    <div class="form-section active" id="loginSection">
-      <div class="form-group">
-        <label class="form-label">Email Address</label>
-        <input type="email" class="form-input" id="loginEmail" placeholder="you@gmail.com" autocomplete="email">
-        <div class="error-msg" id="loginEmailErr"></div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <div class="password-wrap">
-          <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" autocomplete="current-password">
-          <button type="button" class="password-toggle" onclick="togglePassword('loginPassword',this)">👁️</button>
-        </div>
-        <div class="error-msg" id="loginPassErr"></div>
-      </div>
-      <button class="forgot-link" onclick="openForgotPassword()">Forgot Password?</button>
-      <div class="remember-row">
-        <div class="checkbox-wrap">
-          <input type="checkbox" id="rememberMe" checked>
-          <label for="rememberMe">Remember me for 30 days</label>
-        </div>
-      </div>
-      <button class="submit-btn" onclick="doLogin()" id="loginBtn">🚀 Sign In</button>
-      <div class="form-footer">New to CropAI? <a onclick="switchTab('signup')">Create an account</a></div>
+      <div class="form-footer form-footer--login enter" style="--i:4"><span data-i18n="new_here">New to CropAI?</span> <button type="button" class="link" onclick="switchTab('signup')" data-i18n="create_free">Create a free account</button></div>
+      <div class="form-footer form-footer--signup"><span data-i18n="have_account">Already have an account?</span> <button type="button" class="link" onclick="switchTab('login')" data-i18n="sign_in">Log in</button></div>
     </div>
-
-    <div class="form-section" id="signupSection">
-      <div class="pro-banner">
-        <span class="crown">💎</span>
-        <div>
-          <div class="pro-title">Get 7 days of Pro FREE!</div>
-          <div>Unlock GPT-4 chatbot, drone scan, satellite view & more</div>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Full Name</label>
-        <input type="text" class="form-input" id="signupName" placeholder="John Doe" autocomplete="name">
-        <div class="error-msg" id="signupNameErr"></div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Email Address</label>
-        <input type="email" class="form-input" id="signupEmail" placeholder="you@gmail.com" autocomplete="email" onblur="checkEmailAvailability()">
-        <div class="error-msg" id="signupEmailErr"></div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Phone Number <span style="color:#9ca3af;font-weight:400;">(Optional)</span></label>
-        <input type="tel" class="form-input" id="signupPhone" placeholder="+91 9876543210" autocomplete="tel">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <div class="password-wrap">
-          <input type="password" class="form-input" id="signupPassword" placeholder="Min 6 characters" autocomplete="new-password" oninput="checkPasswordStrength()">
-          <button type="button" class="password-toggle" onclick="togglePassword('signupPassword',this)">👁️</button>
-        </div>
-        <div class="strength-meter">
-          <div class="strength-bar" id="bar1"></div>
-          <div class="strength-bar" id="bar2"></div>
-          <div class="strength-bar" id="bar3"></div>
-          <div class="strength-bar" id="bar4"></div>
-        </div>
-        <div class="strength-text" id="strengthText">Password strength</div>
-        <div class="error-msg" id="signupPassErr"></div>
-      </div>
-      <div class="remember-row">
-        <div class="checkbox-wrap">
-          <input type="checkbox" id="agreeTerms">
-          <label for="agreeTerms" style="font-size:12px;">I agree to <a style="color:#10b981;cursor:pointer;">Terms</a> & <a style="color:#10b981;cursor:pointer;">Privacy</a></label>
-        </div>
-      </div>
-      <button class="submit-btn" onclick="doSignup()" id="signupBtn">🌟 Create Account</button>
-      <div class="form-footer">Already have an account? <a onclick="switchTab('login')">Sign in</a></div>
-    </div>
+    <div class="attribution enter" style="--i:5">Atria Institute of Technology · ISE · VTU Major Project</div>
   </div>
 </div>
 
@@ -271,86 +234,86 @@ body::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;h
   <div class="modal">
     <div class="modal-step active" id="forgotStep1">
       <div class="modal-header">
-        <div class="modal-icon">🔑</div>
-        <div><div class="modal-title">Reset Password</div></div>
+        <div class="modal-icon" data-icon="lock"></div>
+        <div class="modal-title" data-i18n="reset_title">Reset password</div>
       </div>
-      <div class="modal-subtitle">Enter your registered email. We'll send you a 6-digit OTP to reset your password.</div>
+      <div class="modal-subtitle" data-i18n="reset_text">Enter your registered email. We'll send you a 6-digit OTP to reset your password.</div>
       <div class="form-group">
-        <label class="form-label">Email Address</label>
-        <input type="email" class="form-input" id="forgotEmail" placeholder="you@gmail.com">
-        <div class="error-msg" id="forgotEmailErr"></div>
+        <label class="form-label" for="forgotEmail" data-i18n="email">Email address</label>
+        <input type="email" class="form-input input" id="forgotEmail" placeholder="you@gmail.com">
+        <div class="error-msg" id="forgotEmailErr" role="alert"></div>
       </div>
       <div class="modal-btn-row">
-        <button class="modal-btn secondary" onclick="closeForgotPassword()">Cancel</button>
-        <button class="modal-btn primary" onclick="sendOTP()">📧 Send OTP</button>
+        <button class="modal-btn secondary btn btn--outline" onclick="closeForgotPassword()"><span class="btn__label" data-i18n="cancel">Cancel</span></button>
+        <button class="modal-btn primary btn btn--lime" onclick="sendOTP()"><span class="btn__label" data-i18n="send_otp">Send OTP</span></button>
       </div>
     </div>
 
     <div class="modal-step" id="forgotStep2">
       <div class="modal-header">
-        <div class="modal-icon">📧</div>
-        <div><div class="modal-title">Verify OTP</div></div>
+        <div class="modal-icon" data-icon="message"></div>
+        <div class="modal-title" data-i18n="verify_title">Verify OTP</div>
       </div>
-      <div class="modal-subtitle">We've sent a 6-digit OTP to <strong id="otpEmailDisplay"></strong>. Please enter it below.</div>
+      <div class="modal-subtitle"><span data-i18n="otp_sent">Enter the 6-digit OTP we sent to</span> <strong id="otpEmailDisplay"></strong></div>
       <div class="otp-container" id="otpInputs">
-        <input type="text" class="otp-input" maxlength="1" data-index="0">
-        <input type="text" class="otp-input" maxlength="1" data-index="1">
-        <input type="text" class="otp-input" maxlength="1" data-index="2">
-        <input type="text" class="otp-input" maxlength="1" data-index="3">
-        <input type="text" class="otp-input" maxlength="1" data-index="4">
-        <input type="text" class="otp-input" maxlength="1" data-index="5">
+        <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="0">
+        <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="1">
+        <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="2">
+        <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="3">
+        <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="4">
+        <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="5">
       </div>
-      <div style="text-align:center;font-size:12px;color:#6b7280;margin:10px 0;">
-        Demo OTP: <strong style="color:#10b981;font-size:14px;" id="demoOtpDisplay"></strong>
-        <br>(In production, this would be sent via email)
+      <div class="otp-note">
+        <span data-i18n="demo_otp">Demo OTP:</span> <strong id="demoOtpDisplay"></strong>
+        <br><span data-i18n="demo_note">(In production, this would be sent via email)</span>
       </div>
-      <div class="error-msg" id="otpErr"></div>
+      <div class="error-msg" id="otpErr" role="alert"></div>
       <div class="modal-btn-row">
-        <button class="modal-btn secondary" onclick="goBackStep()">Back</button>
-        <button class="modal-btn primary" onclick="verifyOTP()">✓ Verify OTP</button>
+        <button class="modal-btn secondary btn btn--outline" onclick="goBackStep()"><span class="btn__label" data-i18n="back">Back</span></button>
+        <button class="modal-btn primary btn btn--lime" onclick="verifyOTP()"><span class="btn__label" data-i18n="verify_btn">Verify</span></button>
       </div>
-      <div style="text-align:center;margin-top:14px;font-size:12px;color:#6b7280;">
-        Didn't receive? <a onclick="resendOTP()" style="color:#10b981;cursor:pointer;font-weight:600;">Resend OTP</a>
-      </div>
+      <div class="otp-note"><span data-i18n="no_otp">Didn't receive it?</span> <button type="button" class="link" onclick="resendOTP()" data-i18n="resend">Resend OTP</button></div>
     </div>
 
     <div class="modal-step" id="forgotStep3">
       <div class="modal-header">
-        <div class="modal-icon">🔒</div>
-        <div><div class="modal-title">New Password</div></div>
+        <div class="modal-icon" data-icon="lock"></div>
+        <div class="modal-title" data-i18n="newpass_title">New password</div>
       </div>
-      <div class="modal-subtitle">Create a new password for your account.</div>
       <div class="form-group">
-        <label class="form-label">New Password</label>
+        <label class="form-label" for="newPassword" data-i18n="newpass_title">New password</label>
         <div class="password-wrap">
-          <input type="password" class="form-input" id="newPassword" placeholder="Min 6 characters">
-          <button type="button" class="password-toggle" onclick="togglePassword('newPassword',this)">👁️</button>
+          <input type="password" class="form-input input" id="newPassword" placeholder="Min 6 characters" data-i18n-ph="ph_min6">
+          <button type="button" class="password-toggle" aria-label="Show password" onclick="togglePassword('newPassword',this)"><span data-icon="eye"></span></button>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Confirm New Password</label>
-        <input type="password" class="form-input" id="confirmPassword" placeholder="Re-enter password">
-        <div class="error-msg" id="confirmPassErr"></div>
+        <label class="form-label" for="confirmPassword" data-i18n="confirm_pass">Confirm new password</label>
+        <input type="password" class="form-input input" id="confirmPassword">
+        <div class="error-msg" id="confirmPassErr" role="alert"></div>
       </div>
       <div class="modal-btn-row">
-        <button class="modal-btn secondary" onclick="goBackStep()">Back</button>
-        <button class="modal-btn primary" onclick="resetPassword()">✓ Reset Password</button>
+        <button class="modal-btn secondary btn btn--outline" onclick="goBackStep()"><span class="btn__label" data-i18n="back">Back</span></button>
+        <button class="modal-btn primary btn btn--lime" onclick="resetPassword()"><span class="btn__label" data-i18n="reset_title">Reset password</span></button>
       </div>
     </div>
 
     <div class="modal-step" id="forgotStep4">
-      <div style="text-align:center;padding:20px 0;">
-        <div style="font-size:64px;margin-bottom:14px;">✅</div>
-        <div class="modal-title" style="text-align:center;margin-bottom:8px;">Password Reset!</div>
-        <div class="modal-subtitle" style="text-align:center;">Your password has been successfully reset. You can now log in with your new password.</div>
+      <div class="modal-header">
+        <div class="modal-icon" data-icon="check"></div>
+        <div class="modal-title" data-i18n="reset_done">Password reset</div>
       </div>
-      <button class="modal-btn primary" style="width:100%;margin-top:10px;" onclick="closeForgotPassword()">🚀 Continue to Login</button>
+      <div class="modal-subtitle" data-i18n="reset_done_text">You can now log in with your new password.</div>
+      <button class="modal-btn primary btn btn--lime btn--block" onclick="closeForgotPassword()"><span class="btn__label" data-i18n="to_login">Continue to login</span></button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
+<script src="js/icons.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/i18n.js"></script>
 <script>
 let currentTab = 'login';
 let currentOTP = '';
@@ -569,19 +532,64 @@ function switchTab(tab){
   document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
   document.getElementById('loginSection').classList.toggle('active', tab === 'login');
   document.getElementById('signupSection').classList.toggle('active', tab === 'signup');
-  if(tab === 'login'){
-    document.getElementById('formTitle').textContent = 'Welcome Back!';
-    document.getElementById('formSubtitle').textContent = 'Sign in to continue your farming journey';
-  } else {
-    document.getElementById('formTitle').textContent = 'Join CropAI Today';
-    document.getElementById('formSubtitle').textContent = 'Create your account and get 7 days Pro free!';
-  }
+  document.getElementById('formTitle').textContent = CropI18n.t(tab === 'login' ? 'welcome' : 'join');
+  document.getElementById('formSubtitle').textContent = CropI18n.t(tab === 'login' ? 'welcome_sub' : 'join_sub');
 }
 
 function togglePassword(id, btn){
   const input = document.getElementById(id);
-  if(input.type === 'password'){input.type = 'text'; btn.textContent = '🙈';}
-  else {input.type = 'password'; btn.textContent = '👁️';}
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.innerHTML = CropIcons.svg(show ? 'eye-off' : 'eye');
+  btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+}
+
+// Inline error under a field, with a shake of the button that was pressed.
+function fieldError(id, key, button){
+  const el = document.getElementById(id);
+  el.textContent = CropI18n.t(key);
+  el.dataset.key = key;
+  el.classList.add('show');
+  if(button) Motion.shake(button);
+}
+
+// Button progress plus a staged form while a request is in flight.
+function startFlight(btn, busyKey){
+  const label = btn.querySelector('.btn__label');
+  const idleKey = label.dataset.i18n;
+  let resolve, reject;
+  const work = new Promise((ok, no) => { resolve = ok; reject = no; });
+  btn.disabled = true;
+  label.dataset.i18n = busyKey;
+  label.textContent = CropI18n.t(busyKey);
+  Motion.progressButton(btn, work).catch(() => {});
+  const staged = Motion.stage(document.querySelector('.form-box'), {dismiss:false, trap:false, lift:false});
+  return {
+    ok(){ staged.close(); resolve(true); },
+    fail(){
+      staged.close();
+      reject(new Error('failed'));
+      btn.disabled = false;
+      label.dataset.i18n = idleKey;
+      label.textContent = CropI18n.t(idleKey);
+    }
+  };
+}
+
+// The server's user record has no history or settings (they live only in this browser),
+// so lay the fresh account fields over the local record instead of replacing it.
+function cacheUser(email, fresh){
+  const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+  const local = users[email] || {};
+  const merged = {...local, ...fresh};
+  merged.history = local.history || fresh.history || [];
+  merged.settings = {...(fresh.settings || {}), ...(local.settings || {})};
+  // A paid upgrade is recorded only in this browser; the server still says "trial".
+  if(local.proPlan && local.proPlan !== 'trial'){
+    ['isPro','proPlan','proTrialEnd'].forEach(k => merged[k] = local[k]);
+  }
+  users[email] = merged;
+  localStorage.setItem('cropai_users', JSON.stringify(users));
 }
 
 function checkPasswordStrength(){
@@ -589,18 +597,18 @@ function checkPasswordStrength(){
   const bars = [document.getElementById('bar1'),document.getElementById('bar2'),document.getElementById('bar3'),document.getElementById('bar4')];
   const text = document.getElementById('strengthText');
   bars.forEach(b => b.className = 'strength-bar');
-  if(pwd.length === 0){text.textContent = 'Password strength'; text.style.color = '#6b7280'; return;}
+  if(pwd.length === 0){text.textContent = CropI18n.t('strength'); text.style.color = ''; return;}
   let strength = 0;
   if(pwd.length >= 6) strength++;
   if(pwd.length >= 10) strength++;
   if(/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) strength++;
   if(/[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) strength++;
-  const labels = ['Weak', 'Weak', 'Medium', 'Strong', 'Very Strong'];
-  const labelColors = ['#ef4444', '#ef4444', '#f59e0b', '#10b981', '#10b981'];
+  const labels = ['s_weak', 's_weak', 's_medium', 's_strong', 's_vstrong'];
+  const labelColors = ['var(--coral-dk)', 'var(--coral-dk)', 'var(--amber-dk)', 'var(--green-dk)', 'var(--green-dk)'];
   for(let i = 0; i < strength; i++){
     bars[i].classList.add(strength <= 1 ? 'weak' : strength === 2 ? 'medium' : 'strong');
   }
-  text.textContent = `Strength: ${labels[strength]}`;
+  text.textContent = CropI18n.t('strength') + ': ' + CropI18n.t(labels[strength]);
   text.style.color = labelColors[strength];
 }
 
@@ -610,9 +618,9 @@ function checkEmailAvailability(){
   const email = document.getElementById('signupEmail').value.trim().toLowerCase();
   const errEl = document.getElementById('signupEmailErr');
   if(!email) return;
-  if(!isValidEmail(email)){errEl.textContent = '⚠️ Please use a valid @gmail.com email'; errEl.classList.add('show'); return false;}
+  if(!isValidEmail(email)){fieldError('signupEmailErr', 'e_gmail'); return false;}
   const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
-  if(users[email]){errEl.textContent = '⚠️ This email is already registered'; errEl.classList.add('show'); return false;}
+  if(users[email]){fieldError('signupEmailErr', 'e_registered'); return false;}
   errEl.classList.remove('show'); return true;
 }
 
@@ -635,12 +643,13 @@ async function doLogin(){
   const remember = document.getElementById('rememberMe').checked;
   document.getElementById('loginEmailErr').classList.remove('show');
   document.getElementById('loginPassErr').classList.remove('show');
-  if(!email){document.getElementById('loginEmailErr').textContent = '⚠️ Email is required'; document.getElementById('loginEmailErr').classList.add('show'); return;}
-  if(!isValidEmail(email)){document.getElementById('loginEmailErr').textContent = '⚠️ Please use a valid @gmail.com email'; document.getElementById('loginEmailErr').classList.add('show'); return;}
-  if(!password){document.getElementById('loginPassErr').textContent = '⚠️ Password is required'; document.getElementById('loginPassErr').classList.add('show'); return;}
-
   const btn = document.getElementById('loginBtn');
-  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Signing in...';
+  if(btn.disabled) return; // Enter pressed again while a request is running
+  if(!email) return fieldError('loginEmailErr', 'e_email_req', btn);
+  if(!isValidEmail(email)) return fieldError('loginEmailErr', 'e_gmail', btn);
+  if(!password) return fieldError('loginPassErr', 'e_pass_req', btn);
+
+  const flight = startFlight(btn, 'signing_in');
 
   // Try MongoDB API first
   const apiAvailable = await isAPIAvailable();
@@ -670,20 +679,21 @@ async function doLogin(){
         sessionStorage.setItem('cropai_name', data.user.name);
 
         // Cache user data in localStorage for offline access
-        const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
-        users[email] = data.user;
-        localStorage.setItem('cropai_users', JSON.stringify(users));
+        cacheUser(email, data.user);
 
         showToast('✅ Welcome back, ' + data.user.name + '! (MongoDB)');
         console.log('✅ MongoDB login successful!');
 
+        flight.ok();
         setTimeout(() => window.location.href = 'dashboard.html', 1200);
         return;
       } else {
         // API said invalid - show error
-        document.getElementById('loginPassErr').textContent = '⚠️ ' + (data.message || 'Invalid credentials');
-        document.getElementById('loginPassErr').classList.add('show');
-        btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+        flight.fail();
+        const passErr = document.getElementById('loginPassErr');
+        passErr.textContent = data.message || 'Invalid credentials';
+        delete passErr.dataset.key;
+        passErr.classList.add('show');
         return;
       }
     } catch(err){
@@ -699,18 +709,16 @@ async function doLogin(){
       const user = users[email];
 
       if(!user){
-        document.getElementById('loginEmailErr').textContent = '⚠️ No account found. Please Sign Up first.';
-        document.getElementById('loginEmailErr').classList.add('show');
-        btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+        flight.fail();
+        fieldError('loginEmailErr', 'e_no_account');
         showToast('❌ Account not found. Please sign up first!', 'error');
         return;
       }
 
       const decodedPwd = atob(user.password);
       if(decodedPwd !== password){
-        document.getElementById('loginPassErr').textContent = '⚠️ Incorrect password';
-        document.getElementById('loginPassErr').classList.add('show');
-        btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+        flight.fail();
+        fieldError('loginPassErr', 'e_wrong_pass');
         showToast('❌ Incorrect password!', 'error');
         return;
       }
@@ -726,12 +734,13 @@ async function doLogin(){
 
       const userName = user.name || email.split('@')[0] || 'User';
       showToast('✅ Welcome back, ' + userName + '! (offline mode)');
+      flight.ok();
       setTimeout(() => window.location.href = 'dashboard.html', 1200);
 
     } catch(err){
       console.error('Login error:', err);
       showToast('❌ Login error: ' + err.message, 'error');
-      btn.disabled = false; btn.innerHTML = '🚀 Sign In';
+      flight.fail();
     }
   }, 800);
 }
@@ -743,13 +752,14 @@ async function doSignup(){
   const password = document.getElementById('signupPassword').value;
   const agreeTerms = document.getElementById('agreeTerms').checked;
   document.querySelectorAll('.error-msg').forEach(e => e.classList.remove('show'));
-  if(!name){document.getElementById('signupNameErr').textContent = '⚠️ Name is required'; document.getElementById('signupNameErr').classList.add('show'); return;}
-  if(!email || !isValidEmail(email)){document.getElementById('signupEmailErr').textContent = '⚠️ Please use a valid @gmail.com email'; document.getElementById('signupEmailErr').classList.add('show'); return;}
-  if(!password || password.length < 6){document.getElementById('signupPassErr').textContent = '⚠️ Password must be at least 6 characters'; document.getElementById('signupPassErr').classList.add('show'); return;}
-  if(!agreeTerms){showToast('⚠️ Please agree to Terms & Privacy', 'warning'); return;}
-
   const btn = document.getElementById('signupBtn');
-  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Creating account...';
+  if(btn.disabled) return;
+  if(!name) return fieldError('signupNameErr', 'e_name_req', btn);
+  if(!email || !isValidEmail(email)) return fieldError('signupEmailErr', 'e_gmail', btn);
+  if(!password || password.length < 6) return fieldError('signupPassErr', 'e_pass_short', btn);
+  if(!agreeTerms){Motion.shake(btn); showToast('⚠️ Please agree to Terms & Privacy', 'warning'); return;}
+
+  const flight = startFlight(btn, 'creating');
 
   const proTrialEnd = new Date();
   proTrialEnd.setDate(proTrialEnd.getDate() + 7);
@@ -782,9 +792,7 @@ async function doSignup(){
 
       if(data.status === 'success'){
         // Cache in localStorage too
-        const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
-        users[email] = userData;
-        localStorage.setItem('cropai_users', JSON.stringify(users));
+        cacheUser(email, userData);
 
         sessionStorage.setItem('cropai_current_user', email);
         sessionStorage.setItem('cropai_loggedIn', 'true');
@@ -792,17 +800,17 @@ async function doSignup(){
         sessionStorage.setItem('cropai_name', name);
 
         showToast('🎉 Welcome to CropAI! Saved to MongoDB! 7-day Pro trial activated!');
+        flight.ok();
         setTimeout(() => window.location.href = 'dashboard.html', 1500);
         return;
       } else if(data.message && data.message.includes('exists')){
-        document.getElementById('signupEmailErr').textContent = '⚠️ This email is already registered. Please sign in.';
-        document.getElementById('signupEmailErr').classList.add('show');
-        btn.disabled = false; btn.innerHTML = '🌟 Create Account';
+        flight.fail();
+        fieldError('signupEmailErr', 'e_registered');
         return;
       } else {
         // [DB FIX] The server answered but could not save (e.g. database down, HTTP 503): show the error and do NOT create an offline account
         showToast('❌ Could not save your account to the server. Please try again.', 'error');
-        btn.disabled = false; btn.innerHTML = '🌟 Create Account';
+        flight.fail();
         return;
       }
     } catch(err){
@@ -814,9 +822,8 @@ async function doSignup(){
   setTimeout(() => {
     const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
     if(users[email]){
-      document.getElementById('signupEmailErr').textContent = '⚠️ This email is already registered.';
-      document.getElementById('signupEmailErr').classList.add('show');
-      btn.disabled = false; btn.innerHTML = '🌟 Create Account';
+      flight.fail();
+      fieldError('signupEmailErr', 'e_registered');
       return;
     }
     users[email] = {
@@ -832,6 +839,7 @@ async function doSignup(){
     sessionStorage.setItem('cropai_name', name);
     // [DB FIX] Only reached when the server is completely unreachable: say clearly that nothing was saved to the database
     showToast('⚠️ Server not reachable: account saved on THIS DEVICE ONLY, not in the database.', 'warning');
+    flight.ok();
     setTimeout(() => window.location.href = 'dashboard.html', 3500);
   }, 1200);
 }
@@ -1060,6 +1068,25 @@ function resetPassword(){
 document.getElementById('loginPassword').addEventListener('keypress', (e) => { if(e.key === 'Enter') doLogin(); });
 document.getElementById('signupPassword').addEventListener('keypress', (e) => { if(e.key === 'Enter') doSignup(); });
 document.getElementById('forgotEmail').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendOTP(); });
+
+CropIcons.render(document);
+switchTab(currentTab);
+checkPasswordStrength();
+CropI18n.onChange(() => {
+  switchTab(currentTab);
+  checkPasswordStrength();
+  document.querySelectorAll('.error-msg[data-key]').forEach(el => el.textContent = CropI18n.t(el.dataset.key));
+});
+// Carry a language picked here into the account, unless it already has one.
+window.addEventListener('pagehide', () => {
+  const email = sessionStorage.getItem('cropai_email');
+  const code = localStorage.getItem('cropai_lang');
+  if(!email || !code) return;
+  const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');
+  if(!users[email] || (users[email].settings || {}).language) return;
+  users[email].settings = {...users[email].settings, language: code};
+  localStorage.setItem('cropai_users', JSON.stringify(users));
+});
 </script>
 
 </body>

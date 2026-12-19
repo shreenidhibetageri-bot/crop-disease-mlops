@@ -4,301 +4,278 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CropAI | Pricing - Choose Your Plan</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/motion.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Inter',sans-serif;}
-body{min-height:100vh;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);padding:30px 20px;position:relative;overflow-x:hidden;}
-body::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(16,185,129,0.15),transparent);border-radius:50%;animation:float 8s ease-in-out infinite;}
-body::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(5,150,105,0.15),transparent);border-radius:50%;animation:float 8s ease-in-out infinite reverse;}
-@keyframes float{0%,100%{transform:translate(0,0);}50%{transform:translate(50px,30px);}}
+/* zero specificity, so motion.css keeps its own margins and padding */
+:where(.ui-v2 *){margin:0;padding:0;box-sizing:border-box;}
+.ui-v2{min-height:100vh;}
+.ui-v2 .wrap{max-width:1152px;margin:0 auto;padding:0 var(--space-6);}
 
-.container{max-width:1200px;margin:0 auto;position:relative;z-index:10;}
+.ui-v2 .hero-band{padding:28px 0 72px;background:var(--ink);color:var(--surface);--ring-outer:var(--lime);--ring-gap:var(--ink);}
+.ui-v2 .header{display:flex;align-items:center;justify-content:space-between;}
+.header-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:24px;font-weight:700;}
+.header-logo .icon{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--radius-sm);background:var(--lime);color:var(--ink);}
+.ui-v2 .back-btn{border-color:var(--ink-2);background:var(--ink-2);color:var(--surface);}
+.ui-v2 .hero{margin-top:var(--space-8);text-align:center;}
+.ui-v2 .hero p{max-width:620px;margin:var(--space-4) auto 0;color:var(--text-faint);font-size:17px;}
+html:not([lang="en"]) .ui-v2 .hero h1{line-height:1.35;letter-spacing:0;}
+.ui-v2 .billing-toggle{display:flex;width:max-content;margin:var(--space-6) auto 0;padding:5px;border-radius:var(--radius-pill);background:var(--ink-2);}
+.ui-v2 .toggle-btn{display:flex;align-items:center;gap:8px;padding:9px 22px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-faint);font-size:14px;font-weight:600;cursor:pointer;}
+.ui-v2 .toggle-btn.active{background:var(--surface);color:var(--ink);}
+.ui-v2 .save-badge{padding:2px 8px;border-radius:var(--radius-pill);background:var(--amber-lt);color:var(--amber-dk);font-size:11px;}
 
-/* Header */
-.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;background:#fff;padding:14px 24px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,0.05);}
-.header-logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;color:#065f46;}
-.header-logo .icon{width:42px;height:42px;background:linear-gradient(135deg,#10b981,#059669);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;}
-.back-btn{padding:10px 18px;background:#f3f4f6;border:none;border-radius:10px;font-weight:600;color:#374151;cursor:pointer;font-size:14px;transition:all 0.2s;}
-.back-btn:hover{background:#e5e7eb;}
+.ui-v2 .pricing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5);margin-top:-36px;align-items:stretch;}
+.ui-v2 .plan-card{position:relative;display:flex;flex-direction:column;padding:var(--space-7) var(--space-6) var(--space-6);}
+.ui-v2 .plan-card.popular{border:2px solid var(--ink);}
+.ui-v2 .popular-badge{position:absolute;top:-13px;left:var(--space-6);padding:4px 12px;border-radius:var(--radius-pill);background:var(--ink);color:var(--lime);font-size:12px;font-weight:700;}
+.plan-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-md);background:var(--paper-2);}
+.plan-icon.pro{background:var(--lime);}
+.ui-v2 .plan-name{margin-top:var(--space-4);font-family:var(--font-display);font-size:28px;font-weight:700;}
+.ui-v2 .plan-tagline{color:var(--text-muted);font-size:14px;}
+.ui-v2 .plan-price{display:flex;align-items:baseline;gap:4px;margin-top:var(--space-4);height:54px;}
+.plan-price .currency{font-size:20px;font-weight:600;}
+.plan-price .amount{font-family:var(--font-mono);font-size:44px;font-weight:700;}
+.plan-price .period{color:var(--text-muted);font-size:14px;}
+.plan-price .amount--text{font-family:var(--font-display);font-size:30px;}
+.ui-v2 .price-note{min-height:20px;color:var(--green-dk);font-size:13px;font-weight:600;}
+.ui-v2 .yearly-info{visibility:hidden;}
+.yearly-active .yearly-info{visibility:visible;}
+.ui-v2 .cta-btn{width:100%;min-height:46px;margin:var(--space-4) 0 var(--space-5);}
+.ui-v2 .features-list{display:flex;flex-direction:column;gap:12px;list-style:none;}
+.ui-v2 .feature{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;}
+.feature .check,.feature .x{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:var(--radius-pill);background:var(--green-lt);color:var(--green-dk);}
+.feature .x{background:var(--paper-2);color:var(--text-muted);}
+.feature.disabled{color:var(--text-muted);text-decoration:line-through;}
+.feature .highlight{font-weight:700;}
+.ui-v2 .more{margin-top:auto;padding-top:var(--space-5);color:var(--green-dk);font-size:13px;font-weight:600;}
+.ui-v2 .m-expand .more{display:none;}
+.ui-v2 .m-expand .popular-badge{position:static;display:inline-block;align-self:flex-start;margin-bottom:var(--space-3);}
+.ui-v2 .m-expand .m-expand__summary.plan-card{padding-bottom:0;}
+.ui-v2 .m-expand__detail .features-list{margin-top:12px;}
 
-/* Hero */
-.hero{text-align:center;margin-bottom:40px;}
-.hero h1{font-size:42px;font-weight:800;color:#065f46;margin-bottom:14px;line-height:1.1;}
-.hero p{font-size:16px;color:#4b5563;max-width:600px;margin:0 auto;line-height:1.6;}
+.ui-v2 .trust-section{margin-top:var(--space-8);text-align:center;}
+.ui-v2 .trust-title,.ui-v2 .faq-title{font-family:var(--font-display);font-size:var(--text-display-md);font-weight:700;}
+.ui-v2 .trust-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);margin-top:var(--space-5);}
+.trust-stat .num{font-family:var(--font-mono);font-size:32px;font-weight:700;}
+.trust-stat .label{color:var(--text-muted);font-size:13px;}
+.ui-v2 .faq-section{max-width:820px;margin:var(--space-8) auto 0;padding-bottom:var(--space-8);}
+.ui-v2 .faq-title{margin-bottom:var(--space-5);text-align:center;}
+.ui-v2 .faq-list{display:flex;flex-direction:column;gap:12px;}
+.ui-v2 .faq-item{padding:var(--space-4) var(--space-5);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface);cursor:pointer;}
+.ui-v2 .faq-item .q{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);font-weight:600;}
+.ui-v2 .faq-item .a{display:none;margin-top:var(--space-3);color:var(--text-muted);}
+.ui-v2 .m-expand .faq-item .a{display:block;}
+.ui-v2 .m-expand .faq-item .q{padding-right:40px;}
+.m-expand .arrow{visibility:hidden;}
 
-/* Billing Toggle */
-.billing-toggle{display:flex;justify-content:center;margin-bottom:30px;background:#fff;padding:6px;border-radius:14px;width:fit-content;margin-left:auto;margin-right:auto;box-shadow:0 4px 12px rgba(0,0,0,0.05);}
-.toggle-btn{padding:10px 24px;border:none;background:transparent;font-size:14px;font-weight:600;color:#6b7280;cursor:pointer;border-radius:10px;transition:all 0.3s;position:relative;}
-.toggle-btn.active{color:#fff;background:linear-gradient(135deg,#10b981,#059669);}
-.save-badge{background:#fde68a;color:#92400e;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-left:6px;}
-
-/* Pricing Grid */
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:50px;}
-.plan-card{background:#fff;border-radius:20px;padding:32px 28px;position:relative;transition:all 0.3s;border:2px solid transparent;}
-.plan-card:hover{transform:translateY(-8px);box-shadow:0 25px 50px rgba(0,0,0,0.15);}
-.plan-card.popular{border-color:#10b981;background:linear-gradient(180deg,#fff,#f0fdf4);box-shadow:0 15px 40px rgba(16,185,129,0.15);}
-.popular-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;box-shadow:0 4px 12px rgba(16,185,129,0.3);}
-
-.plan-icon{width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:18px;}
-.plan-icon.free{background:#f3f4f6;}
-.plan-icon.pro{background:linear-gradient(135deg,#fef3c7,#fde68a);}
-.plan-icon.enterprise{background:linear-gradient(135deg,#ddd6fe,#c4b5fd);}
-
-.plan-name{font-size:22px;font-weight:800;color:#111827;margin-bottom:6px;}
-.plan-tagline{font-size:13px;color:#6b7280;margin-bottom:20px;}
-
-.plan-price{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;}
-.plan-price .currency{font-size:18px;color:#6b7280;font-weight:600;}
-.plan-price .amount{font-size:42px;font-weight:800;color:#065f46;}
-.plan-price .period{font-size:14px;color:#6b7280;font-weight:500;}
-
-.yearly-info{font-size:12px;color:#10b981;font-weight:600;margin-bottom:18px;display:none;}
-.plan-card.yearly-active .yearly-info{display:block;}
-
-.cta-btn{width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all 0.2s;margin-bottom:24px;}
-.cta-btn.primary{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 12px rgba(16,185,129,0.3);}
-.cta-btn.primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(16,185,129,0.4);}
-.cta-btn.secondary{background:#f3f4f6;color:#374151;}
-.cta-btn.secondary:hover{background:#e5e7eb;}
-.cta-btn.purple{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,0.3);}
-.cta-btn.purple:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(124,58,237,0.4);}
-
-.features-list{list-style:none;display:flex;flex-direction:column;gap:12px;}
-.feature{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#374151;line-height:1.5;}
-.feature .check{flex-shrink:0;width:20px;height:20px;background:#d1fae5;color:#065f46;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
-.feature .x{flex-shrink:0;width:20px;height:20px;background:#fee2e2;color:#991b1b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
-.feature.disabled{color:#9ca3af;text-decoration:line-through;}
-.feature .highlight{color:#10b981;font-weight:700;}
-
-/* Trust Section */
-.trust-section{background:#fff;border-radius:20px;padding:40px;text-align:center;margin-bottom:40px;box-shadow:0 4px 12px rgba(0,0,0,0.05);}
-.trust-title{font-size:24px;font-weight:800;color:#065f46;margin-bottom:30px;}
-.trust-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
-.trust-stat{}
-.trust-stat .num{font-size:32px;font-weight:800;color:#10b981;}
-.trust-stat .label{font-size:13px;color:#6b7280;margin-top:4px;}
-
-/* FAQ */
-.faq-section{background:#fff;border-radius:20px;padding:40px;box-shadow:0 4px 12px rgba(0,0,0,0.05);}
-.faq-title{font-size:24px;font-weight:800;color:#065f46;margin-bottom:24px;text-align:center;}
-.faq-list{display:flex;flex-direction:column;gap:14px;max-width:800px;margin:0 auto;}
-.faq-item{border:1px solid #e5e7eb;border-radius:12px;padding:18px;cursor:pointer;transition:all 0.2s;}
-.faq-item:hover{border-color:#10b981;}
-.faq-item .q{font-size:14px;font-weight:700;color:#111827;display:flex;justify-content:space-between;align-items:center;}
-.faq-item .arrow{transition:transform 0.3s;}
-.faq-item.open .arrow{transform:rotate(180deg);}
-.faq-item .a{font-size:13px;color:#6b7280;line-height:1.6;margin-top:10px;display:none;}
-.faq-item.open .a{display:block;}
-
-/* Payment Modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);}
+.modal-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(13,15,12,.55);backdrop-filter:blur(4px);}
 .modal-overlay.show{display:flex;}
-.payment-modal{background:#fff;border-radius:24px;padding:36px;max-width:480px;width:90%;box-shadow:0 25px 70px rgba(0,0,0,0.3);animation:popIn 0.3s;}
-@keyframes popIn{from{opacity:0;transform:scale(0.9);}to{opacity:1;transform:scale(1);}}
-.payment-header{text-align:center;margin-bottom:24px;}
-.payment-header .icon{font-size:48px;margin-bottom:10px;}
-.payment-header h2{font-size:24px;font-weight:800;color:#111827;margin-bottom:6px;}
-.payment-header p{font-size:13px;color:#6b7280;}
-.payment-summary{background:#f9fafb;border-radius:12px;padding:18px;margin-bottom:20px;}
-.summary-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:#6b7280;}
-.summary-row.total{padding-top:12px;border-top:1px solid #e5e7eb;margin-top:8px;font-size:16px;font-weight:700;color:#111827;}
-.payment-methods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
-.payment-method{padding:14px;border:2px solid #e5e7eb;border-radius:10px;cursor:pointer;text-align:center;transition:all 0.2s;}
-.payment-method:hover{border-color:#10b981;background:#f0fdf4;}
-.payment-method.selected{border-color:#10b981;background:#f0fdf4;}
-.payment-method .pm-icon{font-size:24px;margin-bottom:4px;}
-.payment-method .pm-name{font-size:12px;font-weight:600;color:#374151;}
-.pay-btn{width:100%;padding:14px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 12px rgba(16,185,129,0.3);}
-.pay-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(16,185,129,0.4);}
-.pay-btn:disabled{opacity:0.6;cursor:not-allowed;}
-.cancel-btn{width:100%;padding:12px;background:transparent;color:#6b7280;border:none;font-size:13px;font-weight:600;cursor:pointer;margin-top:10px;}
-.cancel-btn:hover{color:#374151;}
+.ui-v2 .payment-modal,.ui-v2 .success-modal{width:480px;max-height:calc(100vh - 48px);overflow:auto;padding:var(--space-7);border-radius:var(--radius-panel);background:var(--surface);}
+.ui-v2 .payment-header,.ui-v2 .success-modal{text-align:center;}
+.ui-v2 .payment-summary{margin:var(--space-5) 0;padding:var(--space-4) var(--space-5);border-radius:var(--radius-card);background:var(--paper);}
+.ui-v2 .summary-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;color:var(--text-muted);}
+.summary-row span:last-child{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
+.ui-v2 .summary-row.total{margin:8px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:17px;color:var(--ink);}
+.ui-v2 .payment-methods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 var(--space-5);}
+.ui-v2 .payment-method{padding:12px 4px;border:1.5px solid var(--line);border-radius:var(--radius-md);text-align:center;cursor:pointer;font-size:12px;font-weight:600;}
+.ui-v2 .payment-method.selected{border-color:var(--ink);background:var(--paper-2);}
+.ui-v2 .pay-btn{width:100%;min-height:48px;}
+.ui-v2 .cancel-btn{width:100%;margin-top:8px;border:0;background:none;color:var(--text-muted);font-weight:600;cursor:pointer;padding:10px;}
+.ui-v2 .note{margin-top:var(--space-3);color:var(--text-muted);font-size:12px;text-align:center;}
+.ui-v2 .unlocked{margin:var(--space-5) 0;padding:var(--space-4) var(--space-5);border-radius:var(--radius-card);background:var(--green-lt);text-align:left;font-size:14px;line-height:1.9;}
 
-/* Success */
-.success-modal{background:#fff;border-radius:24px;padding:36px;max-width:420px;width:90%;text-align:center;animation:popIn 0.3s;}
-.success-icon{font-size:80px;margin-bottom:14px;animation:bounce 0.6s;}
-@keyframes bounce{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
-
-/* Toast */
-.toast{position:fixed;top:24px;right:24px;background:#10b981;color:#fff;padding:14px 22px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.15);transform:translateX(120%);transition:transform 0.4s;z-index:10000;}
-.toast.show{transform:translateX(0);}
-.toast.error{background:#ef4444;}
-
-.spinner{width:16px;height:16px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;}
-@keyframes spin{to{transform:rotate(360deg);}}
-
-@media(max-width:900px){
-  .pricing-grid{grid-template-columns:1fr;}
-  .hero h1{font-size:32px;}
-  .trust-stats{grid-template-columns:repeat(2,1fr);}
-}
+.ui-v2 .toast{position:fixed;top:24px;right:24px;z-index:var(--z-toast);padding:14px 20px;border-radius:var(--radius-md);border-left:4px solid var(--lime);background:var(--ink);color:var(--surface);font-size:14px;font-weight:600;transform:translateX(140%);visibility:hidden;transition:transform var(--dur-slow) var(--ease-out),visibility 0s var(--dur-slow);}
+.ui-v2 .toast.show{transform:none;visibility:visible;transition:transform var(--dur-slow) var(--ease-out);}
+.ui-v2 .toast.error{border-color:var(--coral);}
 </style>
 </head>
-<body>
+<body class="ui-v2">
 
-<div class="container">
 
-  <!-- Header -->
-  <div class="header">
-    <div class="header-logo">
-      <div class="icon">🌿</div>
-      <span>CropAI</span>
+<div class="hero-band">
+  <div class="wrap">
+    <div class="header">
+      <div class="header-logo">
+        <span class="icon" data-icon="leaf"></span>
+        <span>CropAI</span>
+      </div>
+      <button class="back-btn btn" onclick="window.location.href='dashboard.html'"><span class="btn__label" data-i18n="back_dash">Back to Dashboard</span></button>
     </div>
-    <button class="back-btn" onclick="window.location.href='dashboard.html'">← Back to Dashboard</button>
-  </div>
 
-  <!-- Hero -->
-  <div class="hero">
-    <h1>Choose the Perfect Plan</h1>
-    <p>From small farms to enterprise operations, CropAI scales with your needs. Start free, upgrade anytime.</p>
-  </div>
+    <!-- Hero -->
+    <div class="hero">
+      <h1 class="display display--xl" data-i18n="price_h1">Choose the perfect plan</h1>
+      <p data-i18n="price_sub">From small farms to enterprise operations, CropAI scales with your needs. Start free, upgrade anytime.</p>
+    </div>
 
-  <!-- Billing Toggle -->
-  <div class="billing-toggle">
-    <button class="toggle-btn active" id="monthlyBtn" onclick="setBilling('monthly')">Monthly</button>
-    <button class="toggle-btn" id="yearlyBtn" onclick="setBilling('yearly')">Yearly <span class="save-badge">Save 17%</span></button>
+    <!-- Billing Toggle -->
+    <div class="billing-toggle">
+      <button class="toggle-btn active" id="monthlyBtn" onclick="setBilling('monthly')"><span data-i18n="monthly">Monthly</span></button>
+      <button class="toggle-btn" id="yearlyBtn" onclick="setBilling('yearly')"><span data-i18n="yearly">Yearly</span> <span class="save-badge" data-i18n="save17">Save 17%</span></button>
+    </div>
   </div>
+</div>
+
+<div class="wrap">
 
   <!-- Pricing Grid -->
   <div class="pricing-grid">
 
     <!-- FREE PLAN -->
-    <div class="plan-card">
-      <div class="plan-icon free">🌱</div>
+    <div class="plan-card card" data-expand data-expand-label="Free plan features" data-expand-width="520">
+      <div class="plan-icon free"><span data-icon="leaf"></span></div>
       <div class="plan-name">Free</div>
-      <div class="plan-tagline">Perfect for trying out CropAI</div>
+      <div class="plan-tagline" data-i18n="tag_free">Perfect for trying out CropAI</div>
 
       <div class="plan-price">
         <span class="currency">₹</span>
         <span class="amount">0</span>
-        <span class="period">/forever</span>
+        <span class="period" data-i18n="per_forever">/forever</span>
       </div>
-      <div style="height:18px;"></div>
+      <div class="price-note"></div>
 
-      <button class="cta-btn secondary" onclick="continueWithFree()">Continue with Free</button>
+      <button class="cta-btn secondary btn btn--outline" onclick="continueWithFree()"><span class="btn__label" data-i18n="cont_free">Continue with Free</span></button>
 
       <ul class="features-list">
-        <li class="feature"><span class="check">✓</span>5 disease scans per day</li>
-        <li class="feature"><span class="check">✓</span>Basic outbreak map</li>
-        <li class="feature"><span class="check">✓</span>Weather (current location)</li>
-        <li class="feature"><span class="check">✓</span>Limited chatbot (10 msgs/day)</li>
-        <li class="feature"><span class="check">✓</span>History (last 10 scans)</li>
-        <li class="feature"><span class="check">✓</span>Multi-language UI</li>
-        <li class="feature disabled"><span class="x">✗</span>Drone bulk scan</li>
-        <li class="feature disabled"><span class="x">✗</span>Disease forecasting</li>
-        <li class="feature disabled"><span class="x">✗</span>Analytics dashboard</li>
-        <li class="feature disabled"><span class="x">✗</span>Voice assistant</li>
-        <li class="feature disabled"><span class="x">✗</span>AI-powered chatbot</li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>5 disease scans per day</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Basic outbreak map</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Weather (current location)</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Limited chatbot (10 msgs/day)</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>History (last 10 scans)</span></li>
       </ul>
+      <div class="more" data-i18n="all_features">See all features</div>
+      <template>
+        <ul class="features-list">
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Multi-language UI</span></li>
+          <li class="feature disabled"><span class="x" data-icon="x" data-size="12"></span><span>Drone bulk scan</span></li>
+          <li class="feature disabled"><span class="x" data-icon="x" data-size="12"></span><span>Disease forecasting</span></li>
+          <li class="feature disabled"><span class="x" data-icon="x" data-size="12"></span><span>Analytics dashboard</span></li>
+          <li class="feature disabled"><span class="x" data-icon="x" data-size="12"></span><span>Voice assistant</span></li>
+          <li class="feature disabled"><span class="x" data-icon="x" data-size="12"></span><span>AI-powered chatbot</span></li>
+        </ul>
+      </template>
     </div>
 
     <!-- PRO PLAN -->
-    <div class="plan-card popular">
-      <div class="popular-badge">⭐ Most Popular</div>
-      <div class="plan-icon pro">💎</div>
+    <div class="plan-card card popular" data-expand data-expand-label="Pro plan features" data-expand-width="520">
+      <div class="popular-badge" data-i18n="most_popular">Most popular</div>
+      <div class="plan-icon pro"><span data-icon="sparkle"></span></div>
       <div class="plan-name">Pro</div>
-      <div class="plan-tagline">For serious farmers</div>
+      <div class="plan-tagline" data-i18n="tag_pro">For serious farmers</div>
 
       <div class="plan-price">
         <span class="currency">₹</span>
         <span class="amount" id="proPriceAmount">99</span>
         <span class="period" id="proPricePeriod">/month</span>
       </div>
-      <div class="yearly-info" id="proYearlyInfo">Save ₹189/year (₹999/year)</div>
+      <div class="yearly-info price-note" id="proYearlyInfo">Save ₹189/year (₹999/year)</div>
 
-      <button class="cta-btn primary" onclick="upgradeToPro()">🚀 Upgrade to Pro</button>
+      <button class="cta-btn primary btn btn--lime" onclick="upgradeToPro()" data-magnetic><span class="btn__label" data-i18n="upgrade">Upgrade to Pro</span></button>
 
       <ul class="features-list">
-        <li class="feature"><span class="check">✓</span><strong>Unlimited</strong> disease scans</li>
-        <li class="feature"><span class="check">✓</span>Full outbreak map access</li>
-        <li class="feature"><span class="check">✓</span><span class="highlight">🚁 Drone bulk scan</span> (up to 100 images)</li>
-        <li class="feature"><span class="check">✓</span><span class="highlight">🔮 Disease forecasting</span> (7-day)</li>
-        <li class="feature"><span class="check">✓</span><span class="highlight">📊 Advanced analytics</span> + PDF export</li>
-        <li class="feature"><span class="check">✓</span><span class="highlight">🎙️ Voice assistant</span> (8 languages)</li>
-        <li class="feature"><span class="check">✓</span><span class="highlight">🤖 AI chatbot</span> (GPT-powered)</li>
-        <li class="feature"><span class="check">✓</span>Unlimited history</li>
-        <li class="feature"><span class="check">✓</span>Priority support</li>
-        <li class="feature"><span class="check">✓</span>Ad-free experience</li>
-        <li class="feature"><span class="check">✓</span><strong>Cancel anytime</strong></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><strong>Unlimited</strong> disease scans</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Full outbreak map access</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><span class="highlight">Drone bulk scan</span> (up to 100 images)</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><span class="highlight">Disease forecasting</span> (7-day)</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><span class="highlight">Advanced analytics</span> + PDF export</span></li>
       </ul>
+      <div class="more" data-i18n="all_features">See all features</div>
+      <template>
+        <ul class="features-list">
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><span class="highlight">Voice assistant</span> (8 languages)</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><span class="highlight">AI chatbot</span> (GPT-powered)</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Unlimited history</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Priority support</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Ad-free experience</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><strong>Cancel anytime</strong></span></li>
+        </ul>
+      </template>
     </div>
 
     <!-- ENTERPRISE PLAN -->
-    <div class="plan-card">
-      <div class="plan-icon enterprise">🏢</div>
+    <div class="plan-card card" data-expand data-expand-label="Enterprise plan features" data-expand-width="520">
+      <div class="plan-icon enterprise"><span data-icon="dashboard"></span></div>
       <div class="plan-name">Enterprise</div>
-      <div class="plan-tagline">For agribusiness</div>
+      <div class="plan-tagline" data-i18n="tag_ent">For agribusiness</div>
 
       <div class="plan-price">
-        <span class="amount" style="font-size:24px;">Custom</span>
+        <span class="amount amount--text" data-i18n="custom">Custom</span>
       </div>
-      <div style="font-size:12px;color:#7c3aed;font-weight:600;margin-bottom:18px;">Contact sales for pricing</div>
+      <div class="price-note" data-i18n="contact_price">Contact sales for pricing</div>
 
-      <button class="cta-btn purple" onclick="contactSales()">📞 Contact Sales</button>
+      <button class="cta-btn purple btn btn--primary" onclick="contactSales()"><span class="btn__label" data-i18n="contact_sales">Contact sales</span></button>
 
       <ul class="features-list">
-        <li class="feature"><span class="check">✓</span><strong>Everything in Pro</strong></li>
-        <li class="feature"><span class="check">✓</span>👥 Team management (unlimited users)</li>
-        <li class="feature"><span class="check">✓</span>🔌 API access for integration</li>
-        <li class="feature"><span class="check">✓</span>📞 Dedicated account manager</li>
-        <li class="feature"><span class="check">✓</span>🎓 Training & onboarding</li>
-        <li class="feature"><span class="check">✓</span>📊 Custom reports & dashboards</li>
-        <li class="feature"><span class="check">✓</span>🌍 Multi-location support</li>
-        <li class="feature"><span class="check">✓</span>🛡️ SSO & advanced security</li>
-        <li class="feature"><span class="check">✓</span>📅 SLA guarantees</li>
-        <li class="feature"><span class="check">✓</span>💼 Volume discounts</li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span><strong>Everything in Pro</strong></span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Team management (unlimited users)</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>API access for integration</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Dedicated account manager</span></li>
+        <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Training & onboarding</span></li>
       </ul>
+      <div class="more" data-i18n="all_features">See all features</div>
+      <template>
+        <ul class="features-list">
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Custom reports & dashboards</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Multi-location support</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>SSO & advanced security</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>SLA guarantees</span></li>
+          <li class="feature"><span class="check" data-icon="check" data-size="12"></span><span>Volume discounts</span></li>
+        </ul>
+      </template>
     </div>
   </div>
 
   <!-- Trust Section -->
   <div class="trust-section">
-    <div class="trust-title">🏆 Trusted by Farmers Across India</div>
+    <div class="trust-title" data-i18n="trusted">Trusted by farmers across India</div>
     <div class="trust-stats">
-      <div class="trust-stat">
+      <div class="trust-stat card">
         <div class="num">10,000+</div>
-        <div class="label">Active Farmers</div>
+        <div class="label" data-i18n="t_farmers">Active Farmers</div>
       </div>
-      <div class="trust-stat">
+      <div class="trust-stat card">
         <div class="num">97.76%</div>
-        <div class="label">Detection Accuracy</div>
+        <div class="label" data-i18n="t_acc">Detection Accuracy</div>
       </div>
-      <div class="trust-stat">
+      <div class="trust-stat card">
         <div class="num">38</div>
-        <div class="label">Disease Classes</div>
+        <div class="label" data-i18n="t_classes">Disease Classes</div>
       </div>
-      <div class="trust-stat">
+      <div class="trust-stat card">
         <div class="num">8</div>
-        <div class="label">Indian Languages</div>
+        <div class="label" data-i18n="t_langs">Indian Languages</div>
       </div>
     </div>
   </div>
 
   <!-- FAQ -->
   <div class="faq-section">
-    <div class="faq-title">❓ Frequently Asked Questions</div>
+    <div class="faq-title" data-i18n="faq">Frequently asked questions</div>
     <div class="faq-list">
-      <div class="faq-item" onclick="toggleFAQ(this)">
-        <div class="q">Can I cancel my Pro subscription anytime? <span class="arrow">▼</span></div>
+      <div class="faq-item" data-expand data-expand-width="640" onclick="toggleFAQ(this)">
+        <div class="q">Can I cancel my Pro subscription anytime? <span class="arrow" data-icon="plus"></span></div>
         <div class="a">Yes! You can cancel anytime from your Settings. You'll continue to have Pro access until the end of your billing period.</div>
       </div>
-      <div class="faq-item" onclick="toggleFAQ(this)">
-        <div class="q">Is there a free trial for Pro? <span class="arrow">▼</span></div>
+      <div class="faq-item" data-expand data-expand-width="640" onclick="toggleFAQ(this)">
+        <div class="q">Is there a free trial for Pro? <span class="arrow" data-icon="plus"></span></div>
         <div class="a">Yes! Every new account gets 7 days of Pro for FREE. No credit card required. After 7 days, you can either upgrade or continue on the Free plan.</div>
       </div>
-      <div class="faq-item" onclick="toggleFAQ(this)">
-        <div class="q">What payment methods do you accept? <span class="arrow">▼</span></div>
+      <div class="faq-item" data-expand data-expand-width="640" onclick="toggleFAQ(this)">
+        <div class="q">What payment methods do you accept? <span class="arrow" data-icon="plus"></span></div>
         <div class="a">We accept all major credit/debit cards, UPI (PhonePe, Google Pay, Paytm), Net Banking, and digital wallets through Razorpay's secure payment gateway.</div>
       </div>
-      <div class="faq-item" onclick="toggleFAQ(this)">
-        <div class="q">Can I get a refund? <span class="arrow">▼</span></div>
+      <div class="faq-item" data-expand data-expand-width="640" onclick="toggleFAQ(this)">
+        <div class="q">Can I get a refund? <span class="arrow" data-icon="plus"></span></div>
         <div class="a">Yes! We offer a 7-day money-back guarantee. If you're not satisfied with Pro, contact us within 7 days for a full refund.</div>
       </div>
-      <div class="faq-item" onclick="toggleFAQ(this)">
-        <div class="q">Do you offer discounts for students or farmers? <span class="arrow">▼</span></div>
+      <div class="faq-item" data-expand data-expand-width="640" onclick="toggleFAQ(this)">
+        <div class="q">Do you offer discounts for students or farmers? <span class="arrow" data-icon="plus"></span></div>
         <div class="a">Yes! Verified students get 50% off Pro. Small-scale farmers (under 2 acres) can apply for a 30% discount. Contact us with proof.</div>
       </div>
-      <div class="faq-item" onclick="toggleFAQ(this)">
-        <div class="q">What's the difference between Pro and Enterprise? <span class="arrow">▼</span></div>
+      <div class="faq-item" data-expand data-expand-width="640" onclick="toggleFAQ(this)">
+        <div class="q">What's the difference between Pro and Enterprise? <span class="arrow" data-icon="plus"></span></div>
         <div class="a">Pro is for individual farmers. Enterprise is for agribusiness, cooperatives, FPOs, or anyone needing multiple users, API access, custom reports, and dedicated support.</div>
       </div>
     </div>
@@ -309,23 +286,22 @@ body::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;h
 <div class="modal-overlay" id="paymentModal">
   <div class="payment-modal" id="paymentBox">
     <div class="payment-header">
-      <div class="icon">💎</div>
-      <h2>Upgrade to Pro</h2>
+      <h2 class="h2" data-i18n="upgrade">Upgrade to Pro</h2>
       <p>You're 1 minute away from unlocking everything!</p>
     </div>
 
     <div class="payment-summary">
       <div class="summary-row">
         <span>Plan:</span>
-        <span style="font-weight:700;color:#111827;" id="summaryPlan">CropAI Pro (Monthly)</span>
+        <span id="summaryPlan">CropAI Pro (Monthly)</span>
       </div>
       <div class="summary-row">
         <span>Price:</span>
-        <span style="font-weight:700;color:#111827;" id="summaryPrice">₹99</span>
+        <span id="summaryPrice">₹99</span>
       </div>
       <div class="summary-row">
         <span>GST (18%):</span>
-        <span style="font-weight:700;color:#111827;" id="summaryGST">₹17.82</span>
+        <span id="summaryGST">₹17.82</span>
       </div>
       <div class="summary-row total">
         <span>Total:</span>
@@ -333,34 +309,30 @@ body::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;h
       </div>
     </div>
 
-    <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:10px;">Choose Payment Method:</div>
+    <div class="kicker">Choose Payment Method</div>
     <div class="payment-methods">
       <div class="payment-method selected" data-method="upi" onclick="selectPayment(this)">
-        <div class="pm-icon">📱</div>
         <div class="pm-name">UPI</div>
       </div>
       <div class="payment-method" data-method="card" onclick="selectPayment(this)">
-        <div class="pm-icon">💳</div>
         <div class="pm-name">Card</div>
       </div>
       <div class="payment-method" data-method="netbanking" onclick="selectPayment(this)">
-        <div class="pm-icon">🏦</div>
         <div class="pm-name">Net Banking</div>
       </div>
       <div class="payment-method" data-method="wallet" onclick="selectPayment(this)">
-        <div class="pm-icon">💰</div>
         <div class="pm-name">Wallet</div>
       </div>
     </div>
 
-    <button class="pay-btn" onclick="processPayment()" id="payBtn">
-      🔒 Pay Securely ₹<span id="payAmount">116.82</span>
+    <button class="pay-btn btn btn--lime" onclick="processPayment()" id="payBtn" data-magnetic>
+      <span class="btn__label">Pay Securely ₹<span id="payAmount">116.82</span></span>
     </button>
 
     <button class="cancel-btn" onclick="closePayment()">Maybe Later</button>
 
-    <div style="text-align:center;font-size:11px;color:#9ca3af;margin-top:14px;">
-      🛡️ Secured by Razorpay · 7-day money-back guarantee
+    <div class="note">
+      Secured by Razorpay · 7-day money-back guarantee
     </div>
   </div>
 </div>
@@ -368,30 +340,30 @@ body::after{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;h
 <!-- Success Modal -->
 <div class="modal-overlay" id="successModal">
   <div class="success-modal">
-    <div class="success-icon">🎉</div>
-    <h2 style="font-size:24px;font-weight:800;color:#065f46;margin-bottom:8px;">Welcome to Pro!</h2>
-    <p style="font-size:14px;color:#4b5563;margin-bottom:20px;">Your CropAI Pro subscription is now active. Enjoy all premium features!</p>
+    <h2 class="h2">Welcome to Pro!</h2>
+    <p class="text-muted">Your CropAI Pro subscription is now active. Enjoy all premium features!</p>
 
-    <div style="background:#f0fdf4;border-radius:12px;padding:18px;margin-bottom:20px;text-align:left;">
-      <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:10px;">✨ Now Unlocked:</div>
-      <div style="font-size:12px;color:#374151;line-height:1.8;">
-        ✅ Unlimited disease scans<br>
-        ✅ Drone bulk scan (100 images)<br>
-        ✅ Disease forecasting<br>
-        ✅ Advanced analytics<br>
-        ✅ Voice assistant<br>
-        ✅ AI chatbot<br>
-        ✅ Priority support
-      </div>
+    <div class="unlocked">
+      <strong>Now unlocked</strong><br>
+      Unlimited disease scans<br>
+      Drone bulk scan (100 images)<br>
+      Disease forecasting<br>
+      Advanced analytics<br>
+      Voice assistant<br>
+      AI chatbot<br>
+      Priority support
     </div>
 
-    <button class="pay-btn" onclick="window.location.href='dashboard.html'">🚀 Go to Dashboard</button>
+    <button class="pay-btn btn btn--lime" onclick="window.location.href='dashboard.html'" data-magnetic><span class="btn__label">Go to Dashboard</span></button>
   </div>
 </div>
 
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
+<script src="js/icons.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/i18n.js"></script>
 <script>
 let billingPeriod = 'monthly';
 let selectedPaymentMethod = 'upi';
@@ -415,13 +387,24 @@ function setBilling(period){
 
   if(period === 'yearly'){
     proAmount.textContent = '999';
-    proPeriod.textContent = '/year';
+    proPeriod.dataset.i18n = 'per_year';
+    proPeriod.textContent = CropI18n.t('per_year');
     proCard.classList.add('yearly-active');
   } else {
     proAmount.textContent = '99';
-    proPeriod.textContent = '/month';
+    proPeriod.dataset.i18n = 'per_month';
+    proPeriod.textContent = CropI18n.t('per_month');
     proCard.classList.remove('yearly-active');
   }
+}
+
+// Close an expanded card if the button was pressed there, then pulse the plan's card.
+function pulsePlan(index){
+  const panel = document.querySelector('.m-expand');
+  const wait = panel && !panel.hidden ? 300 : 0;
+  Motion.expand.close();
+  setTimeout(() => Motion.pulse(document.querySelectorAll('.pricing-grid > .plan-card')[index], 'lime'), wait);
+  return wait;
 }
 
 function continueWithFree(){
@@ -432,6 +415,7 @@ function continueWithFree(){
     setTimeout(() => window.location.href = 'login.html', 1000);
     return;
   }
+  pulsePlan(0);
   showToast('✅ Continuing with Free plan');
   setTimeout(() => window.location.href = 'dashboard.html', 1000);
 }
@@ -455,7 +439,9 @@ function upgradeToPro(){
   document.getElementById('summaryTotal').textContent = '₹' + total;
   document.getElementById('payAmount').textContent = total;
 
-  document.getElementById('paymentModal').classList.add('show');
+  // Let the pulse be seen before the payment window covers the card.
+  const wait = pulsePlan(1);
+  setTimeout(() => document.getElementById('paymentModal').classList.add('show'), wait + 320);
 }
 
 function closePayment(){
@@ -470,8 +456,10 @@ function selectPayment(el){
 
 function processPayment(){
   const payBtn = document.getElementById('payBtn');
+  if(payBtn.disabled) return;
   payBtn.disabled = true;
-  payBtn.innerHTML = '<span class="spinner"></span> Processing...';
+  let done;
+  Motion.progressButton(payBtn, new Promise(resolve => done = resolve));
 
   // Simulate payment processing
   setTimeout(() => {
@@ -503,16 +491,18 @@ function processPayment(){
       }
     }
 
-    // Show success
-    document.getElementById('paymentModal').classList.remove('show');
-    document.getElementById('successModal').classList.add('show');
-
-    payBtn.disabled = false;
-    payBtn.innerHTML = '🔒 Pay Securely ₹<span id="payAmount">' + document.getElementById('payAmount').textContent + '</span>';
+    // Show success, after the check mark has been seen
+    done(true);
+    setTimeout(() => {
+      document.getElementById('paymentModal').classList.remove('show');
+      document.getElementById('successModal').classList.add('show');
+      payBtn.disabled = false;
+    }, 700);
   }, 2000);
 }
 
 function contactSales(){
+  pulsePlan(2);
   const email = sessionStorage.getItem('cropai_current_user') || 'demo@gmail.com';
   showToast('📞 Our sales team will contact you within 24 hours!');
 
@@ -529,6 +519,9 @@ function contactSales(){
 function toggleFAQ(item){
   item.classList.toggle('open');
 }
+document.addEventListener('expand:close', e => {
+  if(e.target.classList.contains('faq-item')) e.target.classList.remove('open');
+});
 
 // Check current user status on page load
 window.addEventListener('load', () => {
@@ -538,13 +531,19 @@ window.addEventListener('load', () => {
     const user = users[email];
     if(user && user.isPro && user.proPlan !== 'trial'){
       // Already Pro - show different UI
-      const proCards = document.querySelectorAll('.plan-card');
-      proCards[1].querySelector('.cta-btn').textContent = '✓ Current Plan';
-      proCards[1].querySelector('.cta-btn').disabled = true;
-      proCards[1].querySelector('.cta-btn').style.opacity = '0.6';
+      const button = document.querySelectorAll('.pricing-grid > .plan-card')[1].querySelector('.cta-btn');
+      const label = button.querySelector('.btn__label');
+      label.dataset.i18n = 'current_plan';
+      label.textContent = CropI18n.t('current_plan');
+      button.disabled = true;
     }
   }
 });
+
+CropIcons.render(document);
+// Feature lists held in <template> get their icons when a card is opened.
+document.addEventListener('expand:open', e => { CropIcons.render(e.detail.detail); CropI18n.apply(e.detail.detail); });
+if(CropI18n.lang() !== 'en') setBilling(billingPeriod);
 </script>
 
 </body>

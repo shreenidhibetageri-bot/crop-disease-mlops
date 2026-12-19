@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CropAI motion lab</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/motion.css">
+<style>
+/* Layout for this page only. */
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-6);align-items:start;}
+.lab-wide{grid-column:1 / -1;}
+.lab{scroll-margin-top:var(--space-6);}
+.lab > p{margin:var(--space-1) 0 var(--space-5);}
+.lab-row{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;}
+.lab-row + .lab-row{margin-top:var(--space-4);}
+.lab-log{margin-top:var(--space-4);min-height:19px;}
+.lab-toggle{display:flex;align-items:center;gap:var(--space-3);}
+.lab-fps{padding:var(--space-3);border-radius:var(--radius-sm);background:var(--ink-2);}
+.lab-fps strong{font-size:24px;line-height:30px;color:var(--lime);}
+.lab-side{display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-3);font-size:13px;}
+.lab-magnet{display:grid;place-items:center;height:180px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--paper);}
+.lab-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);}
+.lab-map{height:320px;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--paper-2);isolation:isolate;}
+.lab-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-bottom:var(--space-5);}
+.lab-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--line);}
+.lab-scroll{height:220px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--paper);}
+.lab-scroll > div{padding:var(--space-4);}
+.lab-scroll p{padding:var(--space-2) 0;border-bottom:1px solid var(--line);}
+</style>
+</head>
+<body class="ui-v2">
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="sidebar__logo" href="styleguide.html"><span class="sidebar__mark" data-icon="leaf" data-size="20"></span><span class="sidebar__name">CropAI</span></a>
+    <nav class="sidebar__nav" id="labNav"><div class="sidebar__group">Motion lab</div></nav>
+    <div class="sidebar__footer">
+      <div class="lab-side"><span id="reducedLabel">Reduced motion</span><label data-toggle><input type="checkbox" id="reducedToggle" aria-labelledby="reducedLabel"><span></span></label></div>
+      <div class="lab-fps mono text-small"><strong id="fps">--</strong> fps<br>slowest frame <span id="worst">--</span> ms<br>frames over 20 ms: <span id="slow">0</span></div>
+    </div>
+  </aside>
+
+  <main class="app-shell__main" data-rubber-band>
+    <div class="kicker">Development only</div>
+    <h1 class="display">Motion lab</h1>
+    <p class="text-muted">Every pattern in isolation. Try each one with the mouse, then with the keyboard, then with reduced motion on.</p>
+
+    <div class="lab-grid">
+      <section class="card lab" id="toggle" data-title="Toggle squash">
+        <h2 class="h2">1. Toggle squash</h2>
+        <p class="text-small text-muted">Click, or focus and press Space. The last two are set by script and disabled.</p>
+        <div class="lab-row">
+          <span class="lab-toggle"><label data-toggle><input type="checkbox" aria-label="Weather alerts"><span></span></label>Weather alerts</span>
+          <span class="lab-toggle"><label data-toggle><input type="checkbox" checked aria-label="Auto-save"><span></span></label>Auto-save</span>
+          <span class="lab-toggle"><label data-toggle><input type="checkbox" id="scriptToggle" aria-label="Set by script"><span></span></label>Script</span>
+          <span class="lab-toggle"><label data-toggle><input type="checkbox" disabled aria-label="Disabled"><span></span></label>Disabled</span>
+        </div>
+        <div class="lab-row"><button class="btn btn--outline" type="button" onclick="scriptToggle.checked=!scriptToggle.checked"><span class="btn__label">Set by script</span></button></div>
+      </section>
+
+      <section class="card lab" id="hold" data-title="Hold to confirm">
+        <h2 class="h2">2. Hold to confirm</h2>
+        <p class="text-small text-muted">Hold the mouse, Space or Enter. Let go early to rewind. A short click does nothing.</p>
+        <div class="lab-row">
+          <button class="btn btn--outline" id="holdClear" type="button" data-hold-confirm="1200" onclick="log('holdLog','Existing onclick ran. isConfirmed() = '+Motion.hold.isConfirmed())"><span class="btn__label">Clear history</span></button>
+          <button class="btn btn--primary" id="holdStage" type="button" data-hold-confirm="1500" data-hold-stage data-hold-hint="Keep holding to delete"><span class="btn__label">Delete account (staged)</span></button>
+        </div>
+        <div class="lab-log mono text-small" id="holdLog"></div>
+      </section>
+
+      <section class="card lab" id="magnetic" data-title="Magnetic button">
+        <h2 class="h2">3. Magnetic button</h2>
+        <p class="text-small text-muted">Move the mouse near it. The label travels further than the button.</p>
+        <div class="lab-magnet"><button class="btn btn--lime" type="button" data-magnetic><span class="btn__label">Scan a leaf</span></button></div>
+      </section>
+
+      <section class="card lab" id="pulse" data-title="Pulse to confirm">
+        <h2 class="h2">7. Pulse to confirm</h2>
+        <p class="text-small text-muted">One ring, 420 ms.</p>
+        <div class="lab-row">
+          <button class="btn btn--primary" type="button" onclick="Motion.pulse(this,'lime')"><span class="btn__label">Lime</span></button>
+          <button class="btn btn--primary" type="button" onclick="Motion.pulse(this,'green')"><span class="btn__label">Green</span></button>
+          <button class="btn btn--primary" type="button" onclick="Motion.pulse(this,'coral')"><span class="btn__label">Coral</span></button>
+          <button class="btn btn--outline" type="button" onclick="Motion.pulse(document.getElementById('pulse'),'green')"><span class="btn__label">Pulse this card</span></button>
+        </div>
+      </section>
+
+      <section class="card lab lab-wide" id="skeleton" data-title="Skeleton handoff">
+        <h2 class="h2">4. Skeleton handoff</h2>
+        <p class="text-small text-muted">The first region takes its shape from its placeholders, the list from a template. Both regions' contents are replaced with innerHTML while loading.</p>
+        <div class="lab-row">
+          <button class="btn btn--primary" type="button" onclick="loadSkeleton(1600)"><span class="btn__label">Load in 1.6 s</span></button>
+          <button class="btn btn--outline" type="button" onclick="loadSkeleton(90)"><span class="btn__label">Load in 90 ms (no skeleton)</span></button>
+          <button class="btn btn--outline" type="button" onclick="loadSkeleton(1200,true)"><span class="btn__label">Fail after 1.2 s</span></button>
+          <button class="btn btn--outline" type="button" onclick="loadByAttribute()"><span class="btn__label">By aria-busy only</span></button>
+        </div>
+        <div class="lab-stats" id="skStats" data-skeleton style="margin-top:var(--space-5)">
+          <div class="card stat"><div class="kicker">Moisture</div><div class="stat__value">--%</div><div class="stat__caption">Waiting for data</div></div>
+          <div class="card stat"><div class="kicker">Soil temp</div><div class="stat__value">--°C</div><div class="stat__caption">Waiting for data</div></div>
+          <div class="card stat"><div class="kicker">Rain</div><div class="stat__value">-- mm</div><div class="stat__caption">Waiting for data</div></div>
+        </div>
+        <div class="table-list" id="skList" data-skeleton="#rowTemplate" data-skeleton-count="3"></div>
+        <template id="rowTemplate">
+          <div class="table-list__row">
+            <span class="leaf-thumb"></span>
+            <span><span class="table-list__title">Tomato · Late Blight</span><span class="table-list__meta">Today, 09:12</span></span>
+            <span class="meter"><span class="meter__value">96.4%</span><span class="meter__track"></span></span>
+            <span class="badge">Critical</span>
+          </div>
+        </template>
+      </section>
+
+      <section class="card lab" id="progress" data-title="Button to progress">
+        <h2 class="h2">5. Button to progress</h2>
+        <p class="text-small text-muted">"Hostile handler" rewrites its whole contents while running, as the old pages do.</p>
+        <div class="lab-row">
+          <button class="btn btn--lime" id="pbUpload" type="button" onclick="Motion.progressButton(this, fakeUpload())"><span class="btn__label">Upload photo</span></button>
+          <button class="btn btn--primary" id="pbWait" type="button" onclick="Motion.progressButton(this, wait(1800))"><span class="btn__label">Save to history</span></button>
+          <button class="btn btn--outline" id="pbFast" type="button" onclick="Motion.progressButton(this, wait(0))"><span class="btn__label">Instant save</span></button>
+        </div>
+        <div class="lab-row">
+          <button class="btn btn--primary" id="pbFail" type="button" onclick="Motion.progressButton(this, wait(900).then(()=>{throw Error('x')})).catch(()=>Motion.toast('Could not save. Try again.',{type:'error'}))"><span class="btn__label">Fails</span></button>
+          <button class="btn btn--primary" id="pbHostile" type="button" onclick="hostile(this)"><span class="btn__label">Hostile handler</span></button>
+          <button class="btn btn--outline" id="pbAttr" type="button" data-progress-button onclick="this.disabled=true;setTimeout(()=>this.disabled=false,1500)"><span class="btn__label">Attribute only</span></button>
+        </div>
+      </section>
+
+      <section class="card lab" id="stage" data-title="Stage the focus">
+        <h2 class="h2">10. Stage the focus</h2>
+        <p class="text-small text-muted">Dims and blurs the rest of the page. Esc or a click outside closes it.</p>
+        <div class="card" id="stageCard">
+          <div class="h2">Late Blight</div>
+          <p class="text-small text-muted">Tomato · <span class="mono">96.4%</span></p>
+          <div class="lab-row" style="margin-top:var(--space-4)">
+            <button class="btn btn--primary" type="button" onclick="Motion.stage(stageCard)"><span class="btn__label">Stage this card</span></button>
+            <button class="btn btn--outline" type="button" onclick="Motion.pulse(stageCard,'green')"><span class="btn__label">Pulse</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card lab lab-wide" id="expand" data-title="Expand in place">
+        <h2 class="h2">8. Expand in place</h2>
+        <p class="text-small text-muted">Click a tile or a row, or focus it and press Enter. The list can be re-rendered while a row is open.</p>
+        <div class="lab-tiles">
+          <div class="card stat" data-expand="#tileDetail" data-expand-key="total"><div class="kicker">Total detections</div><div class="stat__value">128</div><div class="stat__caption stat__caption--positive">+12 this week</div></div>
+          <div class="card card--ink stat" data-expand="#tileDetail" data-expand-key="accuracy"><div class="kicker">Model accuracy</div><div class="stat__value">97.76%</div><div class="stat__caption">test set</div></div>
+          <div class="card card--amber stat" data-expand="#tileDetail" data-expand-key="weather" data-expand-width="560"><div class="kicker">Today · Mandya</div><div class="stat__value">28°C</div><div class="stat__caption">Humidity 64%</div></div>
+        </div>
+        <template id="tileDetail">
+          <div class="lab-facts">
+            <div><div class="kicker">Diseased</div><div class="mono">31</div></div>
+            <div><div class="kicker">Healthy</div><div class="mono">97</div></div>
+            <div><div class="kicker">Crops</div><div class="mono">6</div></div>
+            <div><div class="kicker">Since</div><div class="mono">12 Dec</div></div>
+          </div>
+        </template>
+        <div class="table-list" id="expandList"></div>
+        <div class="lab-row" style="margin-top:var(--space-4)">
+          <button class="btn btn--outline" type="button" onclick="renderList()"><span class="btn__label">Re-render list</span></button>
+          <label class="lab-toggle text-small"><span class="text-muted" id="autoLabel">Re-render 1 s after opening</span><span data-toggle><input type="checkbox" id="autoRender" aria-labelledby="autoLabel"><span></span></span></label>
+        </div>
+      </section>
+
+      <section class="card lab" id="tilt" data-title="Velocity tilt">
+        <h2 class="h2">6. Velocity tilt</h2>
+        <p class="text-small text-muted">Drag and zoom the map. The wrapper tilts, the map panes do not. Click the marker.</p>
+        <div id="tiltWrap"><div class="lab-map" id="labMap"></div></div>
+      </section>
+
+      <section class="card lab" id="rubber" data-title="Rubber band">
+        <h2 class="h2">9. Rubber band</h2>
+        <p class="text-small text-muted">Scroll this page past its top or bottom: the sidebar stays put. The first box has its own rubber band, the second scrolls normally.</p>
+        <div class="lab-tiles" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">
+          <div class="lab-scroll" id="rubberBox" data-rubber-band tabindex="0"><div class="lab-lines"></div></div>
+          <div class="lab-scroll" id="plainBox" tabindex="0"><div class="lab-lines"></div></div>
+        </div>
+      </section>
+
+      <section class="card lab lab-wide" id="toasts" data-title="Toast and feedback">
+        <h2 class="h2">11. Toast and inline feedback</h2>
+        <p class="text-small text-muted">Three at most. Hovering one keeps it open.</p>
+        <div class="lab-row">
+          <button class="btn btn--primary" type="button" onclick="Motion.toast('Saved to history',{type:'success'})"><span class="btn__label">Success</span></button>
+          <button class="btn btn--primary" type="button" onclick="Motion.toast('Could not reach the server',{type:'error'})"><span class="btn__label">Error</span></button>
+          <button class="btn btn--outline" type="button" onclick="Motion.toast('Map refreshed')"><span class="btn__label">Info</span></button>
+        </div>
+        <div class="lab-row">
+          <input class="input" id="pan" style="max-width:280px" placeholder="PAN, e.g. ABCDE1234F" aria-label="PAN">
+          <button class="btn btn--outline" type="button" onclick="checkPan()"><span class="btn__label">Check</span></button>
+          <span id="panMsg"></span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="js/icons.js"></script>
+<script src="js/motion.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const log = (id, text) => { $(id).textContent = text; };
+
+document.querySelectorAll('.lab').forEach(s => {
+  const a = document.createElement('a');
+  a.className = 'sidebar__item';
+  a.style.height = '36px';
+  a.href = '#' + s.id;
+  a.textContent = s.dataset.title;
+  $('labNav').appendChild(a);
+});
+document.querySelectorAll('.lab-lines').forEach(n => {
+  n.innerHTML = Array.from({ length: 14 }, (_, i) => '<p class="text-small">Line ' + (i + 1) + '</p>').join('');
+});
+CropIcons.render();
+
+$('reducedToggle').checked = Motion.reduced();
+$('reducedToggle').addEventListener('change', e => Motion.setReducedMotion(e.target.checked));
+
+$('holdStage').addEventListener('confirmed', () => log('holdLog', "'confirmed' event fired"));
+
+/* Skeleton */
+const stat = (k, v, c) => '<div class="card stat"><div class="kicker">' + k + '</div><div class="stat__value">' + v + '</div><div class="stat__caption">' + c + '</div></div>';
+const rows = [
+  ['tomato', 'Tomato · Late Blight', 'Today, 09:12', '96.4%', 'critical', 'Critical'],
+  ['apple', 'Apple · Black Rot', 'Yesterday, 17:40', '91.8%', 'high', 'High'],
+  ['corn', 'Corn · Common Rust', '17 Dec, 11:05', '94.2%', 'moderate', 'Moderate']
+];
+const row = (r, attrs) => '<div class="table-list__row" ' + (attrs || '') + '><span class="leaf-thumb leaf-thumb--' + r[4] + '">' + CropIcons.svg('leaf') + '</span><span><span class="table-list__title">' + r[1] + '</span><span class="table-list__meta">' + r[2] + '</span></span><span class="meter" style="--value:' + r[3] + '"><span class="meter__value">' + r[3] + '</span><span class="meter__track"><span class="meter__fill"></span></span></span><span class="badge badge--' + r[4] + '">' + r[5] + '</span></div>';
+function fillSkeletonDemo() {
+  $('skStats').innerHTML = stat('Moisture', '52%', 'Healthy range 40–60%') + stat('Soil temp', '24°C', 'At 6 cm') + stat('Rain', '3 mm', 'Last 24 hours');
+  $('skList').innerHTML = rows.map(r => row(r)).join('');
+}
+function resetSkeletonDemo() {
+  $('skStats').innerHTML = stat('Moisture', '--%', 'Waiting for data') + stat('Soil temp', '--°C', 'Waiting for data') + stat('Rain', '-- mm', 'Waiting for data');
+  $('skList').innerHTML = '';
+}
+function loadSkeleton(ms, fail) {
+  resetSkeletonDemo();
+  const work = wait(ms).then(() => {
+    if (!fail) { fillSkeletonDemo(); return; }
+    $('skStats').innerHTML = '<p>Could not load soil data.</p>';
+    $('skList').innerHTML = '<p>Could not load detections.</p>';
+  });
+  Motion.skeleton.watch($('skStats'), work);
+  Motion.skeleton.watch($('skList'), work);
+}
+function loadByAttribute() {
+  resetSkeletonDemo();
+  [$('skStats'), $('skList')].forEach(n => n.setAttribute('aria-busy', 'true'));
+  wait(1400).then(() => {
+    fillSkeletonDemo();
+    [$('skStats'), $('skList')].forEach(n => n.setAttribute('aria-busy', 'false'));
+  });
+}
+fillSkeletonDemo();
+
+/* Progress */
+// Behaves like an XMLHttpRequest with upload progress, without needing a server.
+function fakeUpload() {
+  const xhr = new EventTarget();
+  xhr.upload = new EventTarget();
+  xhr.readyState = 1;
+  xhr.status = 0;
+  (async () => {
+    for (let i = 1; i <= 20; i++) {
+      await wait(70);
+      xhr.upload.dispatchEvent(new ProgressEvent('progress', { lengthComputable: true, loaded: i, total: 20 }));
+    }
+    xhr.upload.dispatchEvent(new ProgressEvent('load'));
+    await wait(700);
+    xhr.status = 200;
+    xhr.readyState = 4;
+    xhr.dispatchEvent(new ProgressEvent('loadend'));
+  })();
+  return xhr;
+}
+function hostile(button) {
+  const before = button.innerHTML;
+  Motion.progressButton(button, wait(1500).then(() => { button.innerHTML = before; }));
+  button.innerHTML = '<span class="spinner"></span> Signing in, please wait a moment...';
+}
+
+/* Expand */
+function renderList() {
+  $('expandList').innerHTML = rows.map(r => row(r, 'data-expand data-expand-key="' + r[0] + '" data-expand-label="' + r[1] + '"')).join('');
+}
+$('expandList').addEventListener('expand:open', e => {
+  const facts = { Medicine: 'Metalaxyl plus Mancozeb', Dosage: '2 grams per litre of water', Frequency: 'Spray every 5-7 days', Record: e.detail.key };
+  e.detail.detail.innerHTML = '<div class="lab-facts">' + Object.entries(facts).map(([k, v]) => '<div><div class="kicker">' + k + '</div>' + v + '</div>').join('') + '</div>';
+  if ($('autoRender').checked) setTimeout(renderList, 1000);
+});
+renderList();
+
+/* Tilt */
+if (window.L) {
+  const map = window.labMapInstance = L.map('labMap').setView([12.52, 76.9], 9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+  L.circleMarker([12.52, 76.9], { radius: 10, color: '#0D0F0C', weight: 2, fillColor: '#FF4D2E', fillOpacity: 1 }).addTo(map).bindPopup('Mandya: 2 Late Blight');
+  Motion.velocityTilt($('tiltWrap'), map);
+} else {
+  $('labMap').textContent = 'Leaflet did not load. Drag or scroll this box instead.';
+  Motion.velocityTilt($('tiltWrap'));
+}
+
+/* Feedback */
+function checkPan() {
+  const ok = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test($('pan').value.trim().toUpperCase());
+  Motion.feedback($('panMsg'), ok ? 'Looks valid' : 'PAN needs 5 letters, 4 digits, 1 letter', ok ? 'success' : 'error');
+  if (ok) Motion.pulse($('pan'), 'green'); else Motion.shake($('pan'));
+}
+
+/* FPS, over the last second */
+(() => {
+  let last = performance.now(), since = last, frames = 0, worst = 0, slow = 0;
+  const tick = now => {
+    const dt = now - last;
+    last = now; frames++;
+    worst = Math.max(worst, dt);
+    if (dt > 20) slow++;
+    if (now - since >= 1000) {
+      $('fps').textContent = Math.round(frames * 1000 / (now - since));
+      $('worst').textContent = worst.toFixed(1);
+      $('slow').textContent = slow;
+      since = now; frames = 0; worst = 0; slow = 0;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

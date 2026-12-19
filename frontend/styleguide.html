@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CropAI styleguide</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+/* Layout for this page only. */
+.sg-section{margin-top:var(--space-9);}
+.sg-section > .h2{margin-bottom:var(--space-4);}
+.sg-row{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;}
+.sg-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(4,minmax(0,1fr));}
+.sg-two{display:grid;gap:var(--space-4);grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+.sg-swatches{display:grid;gap:var(--space-3);grid-template-columns:repeat(6,minmax(0,1fr));}
+.sg-swatch{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);font-size:12px;line-height:17px;}
+.sg-swatch i{display:block;height:64px;}
+.sg-swatch div{padding:var(--space-2) var(--space-3);}
+.sg-radius{width:96px;height:72px;background:var(--surface);border:1px solid var(--ink);display:grid;place-items:center;}
+.sg-space{display:flex;align-items:center;gap:var(--space-3);}
+.sg-space i{display:block;height:12px;background:var(--ink);}
+.sg-motion{position:relative;height:36px;width:100%;text-align:left;padding:0;border:0;background:transparent;cursor:pointer;}
+.sg-motion i{position:absolute;left:0;top:8px;width:20px;height:20px;border-radius:999px;background:var(--ink);}
+.sg-motion span{position:absolute;left:320px;top:7px;}
+.sg-motion.is-on i{transform:translateX(280px);}
+.sg-icons{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--space-3);}
+.sg-icons div{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-4) var(--space-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);font-size:12px;}
+</style>
+</head>
+<body class="ui-v2">
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <a class="sidebar__logo" href="#top">
+      <span class="sidebar__mark" data-icon="leaf" data-size="20"></span>
+      <span class="sidebar__name">CropAI</span>
+    </a>
+    <nav class="sidebar__nav">
+      <div class="sidebar__group">Field</div>
+      <button class="sidebar__item is-active" type="button"><span class="sidebar__icon" data-icon="dashboard"></span><span class="sidebar__label">Dashboard</span></button>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="scan"></span><span class="sidebar__label">Leaf Scan</span></button>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="drone"></span><span class="sidebar__label">Drone Scan</span></button>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="map-pin"></span><span class="sidebar__label">Outbreak Map</span></button>
+      <div class="sidebar__group">Insights</div>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="cloud"></span><span class="sidebar__label">Weather</span></button>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="droplet"></span><span class="sidebar__label">Soil</span></button>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="banknote"></span><span class="sidebar__label">Finance</span></button>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="file-text"></span><span class="sidebar__label">Prescription</span></button>
+      <div class="sidebar__group">Records</div>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="clock"></span><span class="sidebar__label">History</span></button>
+      <button class="sidebar__item" type="button"><span class="sidebar__icon" data-icon="message"></span><span class="sidebar__label">AI Assistant</span></button>
+    </nav>
+    <div class="sidebar__footer">
+      <button class="sidebar__lang" type="button"><span data-icon="globe"></span>English<span class="sidebar__lang-more">ಕನ್ನಡ · हिन्दी +5</span></button>
+      <div class="sidebar__user">
+        <span class="sidebar__avatar">RK</span>
+        <span><span class="sidebar__user-name">Ramesh K.</span><span class="sidebar__user-role">Farmer · Mandya</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="app-shell__main" id="top">
+    <div class="kicker">Design system · Field Ink</div>
+    <h1 class="display">Styleguide</h1>
+    <p class="text-muted">Flat, bright, high contrast. 1px borders, no shadows. One lime hero action per screen. Status colours carry meaning only. Press Tab to check focus rings.</p>
+
+    <section class="sg-section">
+      <h2 class="h2">Colours</h2>
+      <div class="sg-swatches" id="swatches"></div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Type</h2>
+      <div class="card">
+        <div class="display display--xl">Display 56 · Bricolage</div>
+        <div class="display">Display 40 · Detection history</div>
+        <div class="display display--md">Display 32 · Welcome back</div>
+        <div class="h2">Heading 20 · Recent detections</div>
+        <p>Body 15/23 · Geist. Upload a leaf, get the disease, the medicine and the dose.</p>
+        <p class="text-small text-muted">Small 13 · Healthy range 40–60%. Rising after Thursday's irrigation.</p>
+        <p>ಕನ್ನಡ · हिन्दी · தமிழ் · తెలుగు · मराठी · বাংলা · ગુજરાતી</p>
+        <div class="kicker">Kicker · mono 11 · uppercase</div>
+        <p class="mono">Mono numbers · 97.76% · 128 · 09:12 · 28°C · 0.098 s · 1111 0000</p>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Radius and spacing</h2>
+      <div class="sg-row">
+        <div class="sg-radius mono" style="border-radius:var(--radius-sm)">10</div>
+        <div class="sg-radius mono" style="border-radius:var(--radius-md)">12</div>
+        <div class="sg-radius mono" style="border-radius:var(--radius-lg)">16</div>
+        <div class="sg-radius mono" style="border-radius:var(--radius-card)">20</div>
+        <div class="sg-radius mono" style="border-radius:var(--radius-panel)">24</div>
+        <div class="sg-radius mono" style="border-radius:var(--radius-pill)">999</div>
+      </div>
+      <div id="spacing" style="margin-top:var(--space-4)"></div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Motion (click a row)</h2>
+      <div class="card" id="motion"></div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Buttons</h2>
+      <div class="sg-row">
+        <button class="btn btn--lime" type="button"><span data-icon="plus"></span>Scan a leaf</button>
+        <button class="btn btn--primary" type="button">Save to history</button>
+        <button class="btn btn--outline" type="button"><span data-icon="download"></span>Export CSV</button>
+        <button class="btn btn--lime" type="button" disabled>Disabled</button>
+        <button class="btn btn--primary" type="button" disabled>Disabled</button>
+        <button class="btn btn--outline" type="button" disabled>Disabled</button>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Badges</h2>
+      <div class="sg-row">
+        <span class="badge badge--critical">Critical</span>
+        <span class="badge badge--high">High</span>
+        <span class="badge badge--moderate">Moderate</span>
+        <span class="badge badge--healthy">Healthy</span>
+        <span class="badge badge--lime">EfficientNet-B0</span>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Cards and stats</h2>
+      <div class="sg-grid">
+        <div class="card card--ink stat"><div class="kicker">Model accuracy</div><div class="stat__value">97.76%</div><div class="stat__caption">.card--ink · test set</div></div>
+        <div class="card stat"><div class="kicker">Total detections</div><div class="stat__value">128</div><div class="stat__caption stat__caption--positive">+12 this week</div></div>
+        <div class="card card--amber stat"><div class="kicker">Today · Mandya</div><div class="stat__value">28°C</div><div class="stat__caption">.card--amber · Humidity 64%</div></div>
+        <div class="card card--lime stat"><div class="kicker">Healthy</div><div class="stat__value">97</div><div class="stat__caption">.card--lime</div></div>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Inputs</h2>
+      <div class="sg-two">
+        <input class="input" type="email" value="ramesh.k@gmail.com" aria-label="Email">
+        <input class="input" type="search" placeholder="Search crops, diseases, scans..." aria-label="Search">
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Chips</h2>
+      <div class="sg-row" id="chips">
+        <button class="chip" type="button" aria-pressed="true">All <span class="mono">128</span></button>
+        <button class="chip" type="button" aria-pressed="false">Diseased <span class="mono">31</span></button>
+        <button class="chip" type="button" aria-pressed="false">Healthy <span class="mono">97</span></button>
+        <button class="chip" type="button" aria-pressed="false">This week</button>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Table lists</h2>
+      <div class="card">
+        <div class="h2">Recent detections</div>
+        <div class="table-list">
+          <div class="table-list__row">
+            <span class="leaf-thumb leaf-thumb--critical" data-icon="leaf"></span>
+            <span><span class="table-list__title">Tomato · Late Blight</span><span class="table-list__meta">Today, <span class="mono">09:12</span></span></span>
+            <span class="meter" style="--value:96.4%"><span class="meter__value">96.4%</span><span class="meter__track"><span class="meter__fill"></span></span></span>
+            <span class="badge badge--critical">Critical</span>
+          </div>
+          <div class="table-list__row">
+            <span class="leaf-thumb leaf-thumb--high" data-icon="leaf"></span>
+            <span><span class="table-list__title">Apple · Black Rot</span><span class="table-list__meta">Yesterday, <span class="mono">17:40</span></span></span>
+            <span class="meter" style="--value:91.8%"><span class="meter__value">91.8%</span><span class="meter__track"><span class="meter__fill"></span></span></span>
+            <span class="badge badge--high">High</span>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:var(--space-4)">
+        <div class="table-list" style="--cols:40px minmax(0,1.6fr) minmax(0,1fr) 140px 120px 130px 20px">
+          <div class="table-list__head"><span></span><span>Disease</span><span>Crop</span><span>Confidence</span><span>Severity</span><span>Date</span><span></span></div>
+          <button class="table-list__row" type="button">
+            <span class="leaf-thumb leaf-thumb--moderate" data-icon="leaf"></span>
+            <span class="table-list__title">Common Rust</span>
+            <span class="text-muted">Corn</span>
+            <span class="meter meter--inline" style="--value:94.2%"><span class="meter__value">94.2%</span><span class="meter__track"><span class="meter__fill"></span></span></span>
+            <span class="badge badge--moderate">Moderate</span>
+            <span class="mono text-small text-muted">17 Dec · 11:05</span>
+            <span data-icon="arrow-right"></span>
+          </button>
+          <button class="table-list__row" type="button">
+            <span class="leaf-thumb leaf-thumb--healthy" data-icon="leaf"></span>
+            <span class="table-list__title">Healthy</span>
+            <span class="text-muted">Potato</span>
+            <span class="meter meter--inline" style="--value:99.1%"><span class="meter__value">99.1%</span><span class="meter__track"><span class="meter__fill"></span></span></span>
+            <span class="badge badge--healthy">Healthy</span>
+            <span class="mono text-small text-muted">16 Dec · 08:30</span>
+            <span data-icon="arrow-right"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2 class="h2">Icons</h2>
+      <div class="sg-icons" id="icons"></div>
+    </section>
+  </main>
+</div>
+
+<script src="js/icons.js"></script>
+<script>
+(function () {
+  var root = getComputedStyle(document.documentElement);
+  var colors = ['ink','ink-2','paper','paper-2','surface','line','text','text-muted','text-faint','lime',
+    'green','green-dk','green-lt','coral','coral-dk','coral-lt','amber','amber-dk','amber-lt','sky','sky-dk','sky-lt'];
+  document.getElementById('swatches').innerHTML = colors.map(function (n) {
+    return '<div class="sg-swatch"><i style="background:var(--' + n + ')"></i><div>--' + n +
+      '<br><span class="mono">' + root.getPropertyValue('--' + n).trim() + '</span></div></div>';
+  }).join('');
+
+  document.getElementById('spacing').innerHTML = [1,2,3,4,5,6,7,8,9].map(function (i) {
+    var v = root.getPropertyValue('--space-' + i).trim();
+    return '<div class="sg-space"><span class="mono text-small" style="width:110px">--space-' + i +
+      '</span><i style="width:' + v + '"></i><span class="mono text-small">' + v + '</span></div>';
+  }).join('');
+
+  var motion = document.getElementById('motion');
+  [['instant','out'],['fast','out'],['base','out'],['slow','out'],['base','spring'],['slow','in-out']].forEach(function (m) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sg-motion';
+    b.innerHTML = '<i style="transition:transform var(--dur-' + m[0] + ') var(--ease-' + m[1] + ')"></i>' +
+      '<span class="mono text-small">--dur-' + m[0] + ' · --ease-' + m[1] + '</span>';
+    b.addEventListener('click', function () { b.classList.toggle('is-on'); });
+    motion.appendChild(b);
+  });
+
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    this.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+  });
+
+  document.getElementById('icons').innerHTML = CropIcons.names.map(function (n) {
+    return '<div>' + CropIcons.svg(n, { size: 24 }) + n + '</div>';
+  }).join('');
+  CropIcons.render();
+})();
+</script>
+</body>
+</html>

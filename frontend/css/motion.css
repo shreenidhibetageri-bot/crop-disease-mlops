@@ -1,0 +1,447 @@
+/*
+  CropAI motion, "Field Ink". Load after tokens.css and components.css.
+  Pairs with js/motion.js, which documents the rules and the API.
+
+  Every rule is keyed on a data attribute or an .m- class that only motion.js
+  or new markup adds, so loading this file restyles nothing by itself.
+  Effects on buttons are drawn with ::before (progress, hold) and ::after
+  (bar fill, pulse ring), because page scripts rewrite button contents.
+*/
+
+:root {
+  --z-stage: 100100; /* above the old pages' modals (up to 99999) */
+  --z-expand: 100110;
+  --z-stage-top: 100120;
+  --z-hint: 100130;
+  --z-toast: 100140;
+  --toast-bottom: 24px; /* raise on pages with the floating chat button */
+  --toast-right: 24px;
+}
+
+/* motion.js resolves the OS setting and any override into html[data-motion]. */
+:root[data-motion="reduced"] {
+  --dur-instant: 0.01ms;
+  --dur-fast: 0.01ms;
+  --dur-base: 0.01ms;
+  --dur-slow: 0.01ms;
+}
+:root[data-motion="full"] {
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+}
+
+.btn__label { display: inline-block; }
+
+/* ---------- 1. Toggle Squash ---------- */
+/* <label data-toggle><input type="checkbox"><span></span></label> */
+[data-toggle] {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 48px;
+  height: 28px;
+}
+/* The native input stays on top, unpainted even at opacity 1 (plan R5). */
+[data-toggle] > input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+[data-toggle] > input + * {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--toggle-off, var(--ink));
+}
+/* Ink on ink would hide the track. */
+:is(.sidebar, .card--ink) [data-toggle] { --toggle-off: var(--text-muted); }
+[data-toggle] > input + *::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+[data-toggle] > input:checked + *::after { transform: scaleX(1); }
+[data-toggle] > input + *::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  bottom: auto;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: none;
+  transform: none;
+  transition: translate var(--dur-slow) var(--ease-spring);
+}
+[data-toggle] > input:checked + *::before { transform: none; translate: 20px 0; }
+[data-toggle] > input:focus-visible { outline: none; box-shadow: none; }
+[data-toggle] > input:focus-visible + * {
+  outline: 2px solid var(--ring-outer, var(--ink));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ring-gap, var(--lime));
+}
+[data-toggle] > input:disabled { cursor: not-allowed; }
+[data-toggle] > input:disabled + * { opacity: .4; }
+
+/* ---------- 2. Hold to Confirm ---------- */
+[data-hold-confirm] {
+  position: relative;
+  isolation: isolate;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  --hold-fill: var(--coral);
+}
+[data-hold-confirm].btn--primary { --hold-fill: var(--coral-dk); }
+[data-hold-confirm]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(var(--radius-md) - 1.5px);
+  background: var(--hold-fill);
+  transform: scaleX(var(--hold, 0));
+  transform-origin: left;
+}
+/* Clip the fill to the rounded corners, but not while the pulse ring plays. */
+[data-hold-confirm]:is([data-hold-state="holding"], [data-hold-state="rewinding"]) { overflow: clip; }
+[data-hold-confirm][data-hold-state="holding"]::before { will-change: transform; }
+[data-hold-confirm][data-hold-state="rewinding"]::before { transition: transform 160ms var(--ease-out); }
+[data-hold-confirm][data-hold-state="leaving"]::before { opacity: 0; transition: opacity 160ms linear; }
+[data-motion="reduced"] [data-hold-confirm]::before { transform: none; opacity: var(--hold, 0); }
+
+.m-hint {
+  position: fixed;
+  z-index: var(--z-hint);
+  top: 0;
+  left: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--text-muted);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 500 12px/16px var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+.m-hint[data-on] { opacity: 1; }
+
+/* ---------- 3. Magnetic Button ---------- */
+[data-magnetic-active] { translate: var(--mag-x, 0) var(--mag-y, 0); will-change: translate; }
+[data-magnetic-active] > .btn__label {
+  translate: calc(var(--mag-x, 0px) * .45) calc(var(--mag-y, 0px) * .45);
+  will-change: translate;
+}
+
+/* ---------- 4. Skeleton Handoff ---------- */
+/* Hide the region's own content without touching it. */
+[data-skeleton-state="loading"][data-skeleton-hide="self"] { opacity: 0; }
+[data-skeleton-state="loading"][data-skeleton-hide="children"] { color: transparent; }
+[data-skeleton-state="loading"][data-skeleton-hide="children"] > * { opacity: 0; }
+
+.m-skeleton {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+  --sk-from: var(--paper-2);
+  --sk-to: var(--line);
+}
+.card--ink .m-skeleton { --sk-from: var(--ink-2); --sk-to: #30372B; }
+.m-skeleton__ghost { position: absolute; inset: 0 auto auto 0; margin: 0; visibility: hidden; }
+.m-skeleton__block { position: absolute; box-sizing: border-box; }
+.m-skeleton__block[data-kind="bar"] { overflow: hidden; background: var(--sk-from); }
+.m-skeleton__block[data-kind="bar"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sk-to);
+  opacity: 0;
+  animation: m-shimmer 700ms var(--ease-in-out) var(--sk-delay, 0ms) infinite alternate;
+}
+@keyframes m-shimmer { to { opacity: 1; } }
+[data-motion="reduced"] .m-skeleton__block::after { animation: none; }
+
+/* ---------- 5. Button to Progress ---------- */
+/* motion.js sets --progress, --pb-track, --pb-fill, --pb-line and --pb-error. */
+[data-progress-state] { position: relative; isolation: isolate; }
+:root [data-progress-state]:is([data-progress-state="busy"], [data-progress-state="done"]) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+  cursor: progress;
+}
+:root [data-progress-state="busy"]:not(:has(.btn__label)),
+:root [data-progress-state="done"]:not(:has(.btn__label)) { color: transparent; }
+[data-progress-state] > * { transition: opacity var(--dur-instant) linear; }
+[data-progress-state="busy"] > *,
+[data-progress-state="done"] > * { opacity: 0; }
+
+/* Laid out at its final size; motion.js inverts the change with scale (FLIP). */
+[data-progress-state="busy"]::before,
+[data-progress-state="busy"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  width: var(--pb-width, 120px);
+  height: 12px;
+  margin: auto;
+  border-radius: 6px;
+}
+[data-progress-state="busy"]::before {
+  border: 1.5px solid var(--pb-line, transparent);
+  background: var(--pb-track, var(--ink));
+}
+[data-progress-state="busy"]::after {
+  width: calc(var(--pb-width, 120px) - 6px);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pb-fill, var(--lime));
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  transition: transform 160ms var(--ease-out);
+}
+[data-progress-state="busy"][data-progress-indeterminate]::after {
+  right: calc((100% - var(--pb-width, 120px)) / 2 + 3px + (var(--pb-width, 120px) - 6px) * .7);
+  width: calc((var(--pb-width, 120px) - 6px) * .3);
+  transform: none;
+  animation: m-indeterminate 700ms var(--ease-in-out) infinite alternate;
+}
+@keyframes m-indeterminate { to { transform: translateX(233%); } }
+[data-motion="reduced"] [data-progress-state="busy"][data-progress-indeterminate]::after {
+  right: 0;
+  width: calc(var(--pb-width, 120px) - 6px);
+  animation: m-breathe 900ms linear infinite alternate;
+}
+@keyframes m-breathe { from { opacity: .35; } to { opacity: 1; } }
+
+[data-progress-state="done"]::before,
+[data-progress-state="leaving"]::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230D0F0C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center no-repeat;
+}
+[data-progress-state="leaving"]::before { opacity: 0; transition: opacity 160ms linear; }
+[data-progress-state="error"]::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--pb-error, var(--coral));
+  animation: m-flash 420ms linear both;
+}
+@keyframes m-flash { 0% { opacity: 0; } 15%, 60% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- 6. Velocity Tilt ---------- */
+[data-tilt-active] { will-change: transform; }
+
+/* ---------- 7. Pulse to Confirm ---------- */
+[data-pulse-static] { position: relative; }
+:root [data-pulse]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 2px solid var(--pulse-color, var(--lime));
+  border-radius: inherit;
+  background: none;
+  opacity: 0;
+  transform: none;
+  transition: none;
+  pointer-events: none;
+}
+
+/* ---------- 8. Expand in place ---------- */
+[data-expand] { cursor: pointer; }
+[data-expand][data-expanded] { visibility: hidden; }
+.m-expand {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-expand);
+  width: min(var(--expand-width, 760px), calc(100vw - 96px));
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  outline: none;
+}
+.m-expand[hidden] { display: none; }
+.m-expand__surface {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  transform-origin: 0 0;
+}
+.m-expand__face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+:root .m-expand__face > * { box-sizing: border-box; width: 100%; height: 100%; margin: 0; visibility: visible; }
+.m-expand__content {
+  position: relative;
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-panel);
+}
+.m-expand[data-moving] .m-expand__content { overflow: hidden; }
+:root .m-expand .m-expand__content > .m-expand__summary {
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: auto;
+}
+.m-expand__detail { padding-bottom: var(--space-6); }
+.m-expand__detail:empty { display: none; }
+.m-expand__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.m-expand__close:hover { background: var(--paper-2); }
+.m-expand__close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--lime); }
+
+/* ---------- 9. Rubber Band ---------- */
+html:has([data-rubber-band]) { overscroll-behavior-y: none; }
+[data-rubber-active="self"],
+[data-rubber-active="children"] > * { will-change: translate; }
+
+/* ---------- 10. Stage the Focus ---------- */
+.m-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-stage);
+  background: rgba(13, 15, 12, .35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out), visibility 0s var(--dur-fast);
+}
+.m-backdrop[data-on] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+[data-stage-lift] { scale: 1; transition: scale var(--dur-fast) var(--ease-out); }
+[data-stage-lift="on"] { scale: 1.01; }
+[data-motion="reduced"] [data-stage-lift="on"] { scale: 1; }
+
+/* ---------- 11. Toast and inline feedback ---------- */
+.m-toasts {
+  position: fixed;
+  right: var(--toast-right);
+  bottom: var(--toast-bottom);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.m-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 400px;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--ink-2);
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: var(--surface);
+  font: 500 14px/20px var(--font-ui);
+  pointer-events: auto;
+}
+.m-toast::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--text-faint);
+}
+.m-toast[data-type="success"]::before { background: var(--lime); }
+.m-toast[data-type="error"]::before { background: var(--coral); }
+.m-toast__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.m-toast__close:hover { background: var(--ink-2); color: var(--surface); }
+.m-toast__close:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+.m-feedback { font: 500 13px/19px var(--font-ui); color: var(--text-muted); }
+.m-feedback[data-type="success"] { color: var(--green-dk); }
+.m-feedback[data-type="error"] { color: var(--coral-dk); }
+
+.m-live {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
