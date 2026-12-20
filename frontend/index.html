@@ -77,6 +77,26 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
 .rec-row .key{display:block;color:var(--text-muted);font-size:var(--text-small);}
 .rec-row .val{display:block;font-weight:600;}
 .ui-v2 .precaution{display:flex;align-items:center;gap:var(--space-3);padding:14px 18px;border-radius:var(--radius-card);background:var(--coral-lt);color:var(--coral-dk);}
+.ui-v2 .model-row{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-3);color:var(--text-muted);font-size:var(--text-small);}
+.ui-v2 .model-row .input{flex:1;min-width:0;}
+.ui-v2 .unsure{display:flex;align-items:flex-start;gap:var(--space-3);padding:18px;border-radius:var(--radius-card);background:var(--amber-lt);color:var(--amber-dk);}
+.unsure > span{flex:none;}
+.ui-v2 .rec-note{padding-top:12px;border-top:1px solid var(--line);color:var(--text-muted);font-size:var(--text-small);}
+.ui-v2 .top3-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px var(--space-3);margin-top:var(--space-4);}
+.top3-row .name{font-weight:600;overflow-wrap:anywhere;}
+.top3-row .mono{text-align:right;}
+.top3-row .track{grid-column:1 / -1;height:6px;border-radius:3px;background:var(--paper-2);overflow:hidden;}
+.top3-row .fill{height:100%;background:var(--ink);}
+.ui-v2 .similar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-4);}
+.similar-grid figure{min-width:0;}
+.similar-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radius-md);background:var(--paper-2);}
+.ui-v2 .similar-grid figcaption{margin-top:8px;font-size:var(--text-small);line-height:1.35;overflow-wrap:anywhere;}
+.similar-grid figcaption strong{display:block;}
+.similar-grid figcaption span{color:var(--text-muted);}
+.ui-v2 .matches-note{color:var(--text-muted);font-size:var(--text-small);}
+.matches-note summary{width:fit-content;margin-top:6px;color:var(--text);font-weight:600;text-decoration:underline;cursor:pointer;}
+.ui-v2 .matches-note ul{columns:2;margin-top:var(--space-3);list-style:none;}
+.matches-note li{padding:2px 0;break-inside:avoid;overflow-wrap:anywhere;}
 .ui-v2 [hidden]{display:none;}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 </style>
@@ -151,6 +171,14 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
       </div>
       <input type="file" id="fileInput" accept="image/*" onchange="previewImage(event)">
 
+      <label class="model-row"><span data-i18n="v1_model">Model</span>
+        <select class="input" id="modelSelect">
+          <option value="" data-i18n="v1_model_auto">Server default</option>
+          <option value="v0" data-i18n="v1_model_old">Old model (v0)</option>
+          <option value="v1" data-i18n="v1_model_new">New model (v1)</option>
+        </select>
+      </label>
+
       <button class="btn-primary btn btn--lime" id="detectBtn" onclick="detect()" disabled><span class="btn__label" data-i18n="detect">Detect disease</span></button>
 
       <div class="error-msg" id="errorMsg" role="alert"></div>
@@ -165,6 +193,11 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
 
       <div class="sr-only" id="scanStatus" role="status"></div>
       <div class="result" id="result">
+        <div class="unsure" id="unsureBanner" hidden>
+          <span data-icon="alert-triangle"></span>
+          <div><div class="h2" data-i18n="v1_unsure">Not sure</div><p data-i18n="v1_unsure_text">The model is not confident enough to give a diagnosis. Compare the candidates below, or try a clearer photo.</p></div>
+        </div>
+
         <div class="card" id="diagnosisCard">
           <div class="badges">
             <span class="badge" id="statusBadge"></span>
@@ -187,6 +220,7 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
           <div class="rec-row"><span class="rec-icon" data-icon="flask"></span><div><span class="key" data-i18n="medicine">Medicine</span><span class="val" id="rMedicine"></span></div></div>
           <div class="rec-row"><span class="rec-icon" data-icon="droplet"></span><div><span class="key" data-i18n="dosage">Dosage</span><span class="val" id="rDosage"></span></div></div>
           <div class="rec-row"><span class="rec-icon" data-icon="clock"></span><div><span class="key" data-i18n="frequency">Frequency</span><span class="val" id="rFrequency"></span></div></div>
+          <p class="rec-note" id="rNote" data-i18n="v1_verify" hidden>Verify with a local agricultural officer before applying any chemical.</p>
         </div>
 
         <div class="precaution" id="precautionStrip" hidden>
@@ -194,6 +228,20 @@ html:not([lang="en"]) .ui-v2 .page-title{line-height:1.35;letter-spacing:0;}
           <div><strong data-i18n="precaution">Precaution</strong>: <span id="rPrecaution"></span></div>
         </div>
         <span id="rSeverity" hidden></span>
+
+        <!-- v1 model only -->
+        <div class="card" id="top3Card" hidden>
+          <div class="h2" data-i18n="v1_top3">Top 3 candidates</div>
+          <div id="top3List"></div>
+        </div>
+        <div class="card" id="similarCard" hidden>
+          <div class="h2" data-i18n="v1_similar">Similar cases</div>
+          <div class="similar-grid" id="similarList"></div>
+        </div>
+        <div class="matches-note" id="matchesNote" hidden>
+          <p id="matchesText"></p>
+          <details><summary data-i18n="v1_classes">Supported classes</summary><ul id="classList"></ul></details>
+        </div>
       </div>
     </div>
   </div>
@@ -328,7 +376,8 @@ const uploadArea = document.getElementById('uploadArea');
 function sendPrediction(formData, btn){
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', 'http://localhost:8000/predict');
+    const model = document.getElementById('modelSelect').value;
+    xhr.open('POST', 'http://localhost:8000/predict' + (model ? '?model=' + model : ''));
     xhr.timeout = 30000; // 30 second timeout
     xhr.upload.addEventListener('progress', e => { if(e.lengthComputable) Motion.progress(btn, e.loaded / e.total); });
     xhr.upload.addEventListener('load', () => Motion.progress(btn, null));
@@ -336,7 +385,7 @@ function sendPrediction(formData, btn){
       if(xhr.status < 200 || xhr.status >= 300) return reject(new Error(`Server returned ${xhr.status}: ${xhr.statusText}`));
       try {
         const data = JSON.parse(xhr.responseText);
-        if(data.status !== 'success') throw new Error(data.message || 'Prediction failed - status not success');
+        if(data.status !== 'success' && data.diagnosis_status !== 'not_a_leaf') throw new Error(data.message || 'Prediction failed - status not success');
         resolve(data);
       } catch(err){ reject(err); }
     };
@@ -383,25 +432,31 @@ async function detect(){
     const data = await sendPrediction(formData, btn);
     done(true);
 
-    // Apply confidence threshold setting
+    // v1 says itself how sure it is. The confidence threshold setting is for v0.
+    const verdict = data.diagnosis_status;
     const settings = getUserSettings();
     const threshold = parseFloat(settings.confThreshold || 80);
     const confidence = parseFloat(data.confidence);
-
-    if(confidence < threshold){
+    const warn = text => {
       Motion.skeleton.handoff(column);
-      errMsg.textContent = `⚠️ Confidence ${data.confidence} is below your threshold (${threshold}%). Try a clearer image. (Change threshold in Settings → Detection)`;
+      errMsg.textContent = text;
       errMsg.classList.add('show');
       errMsg.style.background = 'var(--amber-lt)';
       errMsg.style.color = 'var(--amber-dk)';
+    };
+
+    if(verdict === 'not_a_leaf'){
+      warn(CropI18n.t('v1_not_leaf'));
+    } else if(!verdict && confidence < threshold){
+      warn(`⚠️ Confidence ${data.confidence} is below your threshold (${threshold}%). Try a clearer image. (Change threshold in Settings → Detection)`);
     } else {
       lastResult = data;
       showResult(data);
       drawBox(data);
-      reveal(column, data.health_status === 'Healthy');
+      reveal(column, verdict === 'uncertain' ? 'amber' : data.health_status === 'Healthy' ? 'green' : 'coral');
 
-      // Apply auto-save setting
-      if(settings.autoSave !== false){
+      // Apply auto-save setting. An uncertain result is not a diagnosis, so it is not saved.
+      if(settings.autoSave !== false && verdict !== 'uncertain'){
         saveToHistory(data);
       }
     }
@@ -432,10 +487,10 @@ async function detect(){
 }
 
 // Stage the result, hand the skeleton over to it, then pulse.
-async function reveal(column, healthy){
+async function reveal(column, colour){
   const staged = Motion.stage(column, {trap:false, lift:false});
   await Motion.skeleton.handoff(column);
-  await Motion.pulse(document.getElementById('diagnosisCard'), healthy ? 'green' : 'coral');
+  await Motion.pulse(document.getElementById(colour === 'amber' ? 'unsureBanner' : 'diagnosisCard'), colour);
   setTimeout(staged.close, 250);
 }
 
@@ -490,10 +545,78 @@ function showResult(data){
     document.getElementById('rFrequency').textContent = data.recommendation.frequency || 'N/A';
     document.getElementById('rPrecaution').textContent = data.recommendation.precaution || 'N/A';
     document.getElementById('rSeverity').textContent = data.recommendation.severity || 'N/A';
+    document.getElementById('rNote').hidden = !data.recommendation.note;
   } else {
     recDiv.style.display = 'none';
   }
+
+  showV1Extras(data);
 }
+
+// "Tomato___Late_blight" -> "Tomato · Late blight"
+const classLabel = name => name.split('___').map(part => part.replace(/_/g, ' ').trim()).join(' · ');
+
+function element(tag, className, text){
+  const node = document.createElement(tag);
+  if(className) node.className = className;
+  if(text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Top 3, similar cases and the "Not sure" banner. v0 replies have none of these, so all stay hidden.
+function showV1Extras(data){
+  const unsure = data.diagnosis_status === 'uncertain';
+  const top3 = data.top3 || [], similar = data.similar_cases || [];
+  document.getElementById('unsureBanner').hidden = !unsure;
+  document.getElementById('diagnosisCard').hidden = unsure;
+  if(unsure) document.getElementById('scanStatus').textContent = CropI18n.t('v1_unsure') + '. ' + CropI18n.t('v1_unsure_text');
+
+  document.getElementById('top3Card').hidden = !top3.length;
+  document.getElementById('top3List').replaceChildren(...top3.map(item => {
+    const row = element('div', 'top3-row'), track = element('div', 'track'), fill = element('div', 'fill');
+    fill.style.width = item.confidence;
+    track.append(fill);
+    row.append(element('span', 'name', classLabel(item.class)), element('span', 'mono', item.confidence), track);
+    return row;
+  }));
+
+  document.getElementById('similarCard').hidden = !similar.length;
+  document.getElementById('similarList').replaceChildren(...similar.map(item => {
+    const figure = element('figure'), image = element('img'), caption = element('figcaption');
+    image.src = item.thumbnail_url;
+    image.alt = classLabel(item.label);
+    caption.append(element('strong', '', classLabel(item.label)),
+      element('span', '', Math.round(item.similarity * 100) + '% ' + CropI18n.t('v1_similarity')));
+    figure.append(image, caption);
+    return figure;
+  }));
+
+  const note = document.getElementById('matchesNote');
+  note.hidden = data.model_version !== 'v1';
+  if(!note.hidden) showSupportedClasses();
+}
+
+let supportedClasses = null; // v1 classes, loaded once
+async function showSupportedClasses(){
+  const setText = n => { document.getElementById('matchesText').textContent = CropI18n.t('v1_matches').replace('{n}', n); };
+  setText(supportedClasses ? supportedClasses.length : 71);
+  if(supportedClasses) return;
+  try {
+    const response = await fetch('http://localhost:8000/classes?model=v1');
+    supportedClasses = (await response.json()).classes;
+    setText(supportedClasses.length);
+    document.getElementById('classList').replaceChildren(...supportedClasses.map(name => element('li', '', classLabel(name))));
+  } catch(e){
+    supportedClasses = null; // tried again with the next scan
+  }
+}
+
+// Start the selector on the server's own default model. The v0 reply of /stats has no model_version.
+fetch('http://localhost:8000/stats').then(r => r.json()).then(stats => {
+  const select = document.getElementById('modelSelect');
+  if(!select.value) select.value = stats.model_version || 'v0';
+  select.options[0].hidden = true;
+}).catch(() => {}); // API not reachable: keep "Server default"
 
 function saveToHistory(data){
   const users = JSON.parse(localStorage.getItem('cropai_users') || '{}');

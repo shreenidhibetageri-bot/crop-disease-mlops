@@ -95,8 +95,8 @@
     <div class="grid stats">
       <div class="card stat card--ink" data-expand data-expand-key="stat-accuracy">
         <div class="kicker" data-i18n="stat_accuracy">Model Accuracy</div>
-        <div class="stat__value">97.76%</div>
-        <div class="stat__caption"><span class="badge badge--lime">EfficientNet-B0</span> <span data-i18n="stat_production">Production grade</span></div>
+        <div class="stat__value" data-acc="top1">60.6%</div>
+        <div class="stat__caption"><span class="badge badge--lime" data-acc="model">ConvNeXt-Tiny</span> <span data-acc="claim">99.1% on lab images, 60.6% top-1 and 93.2% top-3 on real-world web photos (236 images, 27 classes)</span></div>
       </div>
       <div class="card stat" data-expand data-expand-key="stat-detections">
         <div class="kicker" data-i18n="stat_total_detections">Total Detections</div>
@@ -105,12 +105,12 @@
       </div>
       <div class="card stat" data-expand data-expand-key="stat-response">
         <div class="kicker" data-i18n="stat_response">Avg Response</div>
-        <div class="stat__value">0.098 s</div>
-        <div class="stat__caption"><span data-i18n="stat_realtime">Real-time</span></div>
+        <div class="stat__value" data-acc="latency">0.098 s</div>
+        <div class="stat__caption" data-acc="latency_note">Old model (v0): per scan</div>
       </div>
       <div class="card stat" data-expand data-expand-key="stat-classes">
         <div class="kicker" data-i18n="stat_classes">Disease Classes</div>
-        <div class="stat__value">38</div>
+        <div class="stat__value" data-acc="classes">71</div>
         <div class="stat__caption"><span data-i18n="stat_operational">All operational</span></div>
       </div>
     </div>
@@ -355,9 +355,9 @@
 
     <!-- Big Stats -->
     <div class="grid stats">
-      <div class="card stat card--ink"><div class="kicker">Model accuracy</div><div class="stat__value">97.76%</div><div class="stat__caption">Production grade</div></div>
+      <div class="card stat card--ink"><div class="kicker">Model accuracy</div><div class="stat__value" data-acc="top1">60.6%</div><div class="stat__caption" data-acc="claim">99.1% on lab images, 60.6% top-1 and 93.2% top-3 on real-world web photos (236 images, 27 classes)</div></div>
       <div class="card stat "><div class="kicker">Total detections</div><div class="stat__value" id="analyticsTotal">0</div><div class="stat__caption" id="analyticsTodayCount">+0 today</div></div>
-      <div class="card stat "><div class="kicker">Avg response</div><div class="stat__value">0.098 s</div><div class="stat__caption">Real-time</div></div>
+      <div class="card stat "><div class="kicker">Avg response</div><div class="stat__value" data-acc="latency">0.098 s</div><div class="stat__caption" data-acc="latency_note">Old model (v0): per scan</div></div>
       <div class="card stat "><div class="kicker">Health rate</div><div class="stat__value" id="analyticsHealthRate">0%</div><div class="stat__caption" id="analyticsHealthSub">Across all scans</div></div>
     </div>
 
@@ -964,7 +964,7 @@
             <div class="setting-row">
               <div class="setting-info">
                 <div class="setting-label">Confidence Threshold</div>
-                <div class="setting-desc">Minimum confidence to show result</div>
+                <div class="setting-desc">Minimum confidence to show result (old model v0 only)</div>
               </div>
               <div class="setting-control">
                 <select aria-label="Confidence Threshold" class="setting-select input" id="setConfThreshold" onchange="saveSetting('confThreshold',this.value)">
@@ -1300,7 +1300,7 @@
 
             <div class="about-credits">
               <div><div class="kicker">Built by</div><strong>Shreenidhi · Suvarna · Shravan</strong><p class="text-small text-muted">Atria Institute of Technology<br>Department of ISE · 2025-26</p></div>
-              <div><div class="kicker">Tech stack</div><p class="text-small">EfficientNetB0 · FastAPI · Docker · Kubernetes · MLflow · Prometheus · Grafana · MongoDB · GitHub Actions</p></div>
+              <div><div class="kicker">Tech stack</div><p class="text-small"><span data-acc="model_tag">EfficientNetB0 (v0)</span> · FastAPI · Docker · Kubernetes · MLflow · Prometheus · Grafana · MongoDB · GitHub Actions</p></div>
             </div>
           </div>
         </div>
@@ -1322,6 +1322,7 @@
 <script src="js/icons.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/accuracy.js"></script>
 <script src="js/dashboard-ui.js"></script>
 <script>
 CropIcons.render();
@@ -1345,8 +1346,8 @@ const translations = {
     page_settings: 'Settings', page_outbreakmap: 'Disease Outbreak Map', page_analytics: 'Analytics',
     page_drone: 'Drone Field Scan', page_forecast: 'AI Disease Forecast',
     stat_total_detections: 'Total Detections', stat_alltime: 'All time',
-    stat_accuracy: 'Model Accuracy', stat_production: 'Production grade',
-    stat_response: 'Avg Response', stat_realtime: 'Real-time',
+    stat_accuracy: 'Model Accuracy',
+    stat_response: 'Avg Response',
     stat_classes: 'Disease Classes', stat_operational: 'All operational',
     settings_profile: 'Profile', settings_security: 'Security',
     settings_appearance: 'Appearance', settings_notifications: 'Notifications',
@@ -1365,8 +1366,8 @@ const translations = {
     page_finance: 'वित्त', page_prescription: 'नुस्खा', page_history: 'इतिहास',
     page_settings: 'सेटिंग्स',
     stat_total_detections: 'कुल पहचान', stat_alltime: 'सभी समय',
-    stat_accuracy: 'मॉडल सटीकता', stat_production: 'उत्पादन ग्रेड',
-    stat_response: 'औसत प्रतिक्रिया', stat_realtime: 'रीयल-टाइम',
+    stat_accuracy: 'मॉडल सटीकता',
+    stat_response: 'औसत प्रतिक्रिया',
     stat_classes: 'रोग वर्ग', stat_operational: 'सभी चालू',
     settings_profile: 'प्रोफाइल', settings_security: 'सुरक्षा',
     settings_appearance: 'दिखावट', settings_notifications: 'सूचनाएं',
@@ -1385,8 +1386,8 @@ const translations = {
     page_finance: 'ಹಣಕಾಸು', page_prescription: 'ಔಷಧಿ', page_history: 'ಇತಿಹಾಸ',
     page_settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
     stat_total_detections: 'ಒಟ್ಟು ಪತ್ತೆಗಳು', stat_alltime: 'ಎಲ್ಲಾ ಸಮಯ',
-    stat_accuracy: 'ಮಾದರಿ ನಿಖರತೆ', stat_production: 'ಉತ್ಪಾದನಾ ಗ್ರೇಡ್',
-    stat_response: 'ಸರಾಸರಿ ಪ್ರತಿಕ್ರಿಯೆ', stat_realtime: 'ರಿಯಲ್-ಟೈಮ್',
+    stat_accuracy: 'ಮಾದರಿ ನಿಖರತೆ',
+    stat_response: 'ಸರಾಸರಿ ಪ್ರತಿಕ್ರಿಯೆ',
     stat_classes: 'ರೋಗ ವರ್ಗಗಳು', stat_operational: 'ಎಲ್ಲಾ ಕಾರ್ಯನಿರತ',
     settings_profile: 'ಪ್ರೊಫೈಲ್', settings_security: 'ಭದ್ರತೆ',
     settings_appearance: 'ಗೋಚರತೆ', settings_notifications: 'ಅಧಿಸೂಚನೆಗಳು',
@@ -1405,8 +1406,8 @@ const translations = {
     page_finance: 'ఆర్థికం', page_prescription: 'ప్రిస్క్రిప్షన్', page_history: 'చరిత్ర',
     page_settings: 'సెట్టింగ్‌లు',
     stat_total_detections: 'మొత్తం గుర్తింపులు', stat_alltime: 'అన్ని సమయాలు',
-    stat_accuracy: 'మోడల్ ఖచ్చితత్వం', stat_production: 'ఉత్పత్తి గ్రేడ్',
-    stat_response: 'సగటు ప్రతిస్పందన', stat_realtime: 'రియల్-టైమ్',
+    stat_accuracy: 'మోడల్ ఖచ్చితత్వం',
+    stat_response: 'సగటు ప్రతిస్పందన',
     stat_classes: 'వ్యాధి తరగతులు', stat_operational: 'అన్నీ పనిచేస్తున్నాయి',
     settings_profile: 'ప్రొఫైల్', settings_security: 'భద్రత',
     settings_appearance: 'కనిపించడం', settings_notifications: 'నోటిఫికేషన్‌లు',
@@ -1425,8 +1426,8 @@ const translations = {
     page_finance: 'நிதி', page_prescription: 'மருந்து', page_history: 'வரலாறு',
     page_settings: 'அமைப்புகள்',
     stat_total_detections: 'மொத்த கண்டறிதல்கள்', stat_alltime: 'எல்லா நேரமும்',
-    stat_accuracy: 'மாதிரி துல்லியம்', stat_production: 'உற்பத்தி தரம்',
-    stat_response: 'சராசரி பதில்', stat_realtime: 'நிகழ்நேரம்',
+    stat_accuracy: 'மாதிரி துல்லியம்',
+    stat_response: 'சராசரி பதில்',
     stat_classes: 'நோய் வகைகள்', stat_operational: 'அனைத்தும் செயல்படுகின்றன',
     settings_profile: 'சுயவிவரம்', settings_security: 'பாதுகாப்பு',
     settings_appearance: 'தோற்றம்', settings_notifications: 'அறிவிப்புகள்',
@@ -1445,8 +1446,8 @@ const translations = {
     page_finance: 'वित्त', page_prescription: 'प्रिस्क्रिप्शन', page_history: 'इतिहास',
     page_settings: 'सेटिंग्ज',
     stat_total_detections: 'एकूण शोध', stat_alltime: 'सर्व काळ',
-    stat_accuracy: 'मॉडेल अचूकता', stat_production: 'उत्पादन दर्जा',
-    stat_response: 'सरासरी प्रतिसाद', stat_realtime: 'रिअल-टाइम',
+    stat_accuracy: 'मॉडेल अचूकता',
+    stat_response: 'सरासरी प्रतिसाद',
     stat_classes: 'रोग वर्ग', stat_operational: 'सर्व कार्यरत',
     settings_profile: 'प्रोफाइल', settings_security: 'सुरक्षा',
     settings_appearance: 'देखावा', settings_notifications: 'सूचना',
@@ -1465,8 +1466,8 @@ const translations = {
     page_finance: 'অর্থ', page_prescription: 'প্রেসক্রিপশন', page_history: 'ইতিহাস',
     page_settings: 'সেটিংস',
     stat_total_detections: 'মোট সনাক্তকরণ', stat_alltime: 'সব সময়',
-    stat_accuracy: 'মডেল নির্ভুলতা', stat_production: 'উৎপাদন গ্রেড',
-    stat_response: 'গড় প্রতিক্রিয়া', stat_realtime: 'রিয়েল-টাইম',
+    stat_accuracy: 'মডেল নির্ভুলতা',
+    stat_response: 'গড় প্রতিক্রিয়া',
     stat_classes: 'রোগ শ্রেণী', stat_operational: 'সব চলমান',
     settings_profile: 'প্রোফাইল', settings_security: 'নিরাপত্তা',
     settings_appearance: 'চেহারা', settings_notifications: 'বিজ্ঞপ্তি',
@@ -1485,8 +1486,8 @@ const translations = {
     page_finance: 'નાણાં', page_prescription: 'પ્રિસ્ક્રિપ્શન', page_history: 'ઇતિહાસ',
     page_settings: 'સેટિંગ્સ',
     stat_total_detections: 'કુલ શોધ', stat_alltime: 'બધો સમય',
-    stat_accuracy: 'મોડેલ ચોકસાઈ', stat_production: 'ઉત્પાદન ગ્રેડ',
-    stat_response: 'સરેરાશ પ્રતિસાદ', stat_realtime: 'રીઅલ-ટાઇમ',
+    stat_accuracy: 'મોડેલ ચોકસાઈ',
+    stat_response: 'સરેરાશ પ્રતિસાદ',
     stat_classes: 'રોગ વર્ગો', stat_operational: 'બધા કાર્યરત',
     settings_profile: 'પ્રોફાઇલ', settings_security: 'સુરક્ષા',
     settings_appearance: 'દેખાવ', settings_notifications: 'સૂચનાઓ',
@@ -2052,11 +2053,12 @@ function mapMarker(position, level){
 function loadDashDrone(){
   const done = droneFiles.filter(f => f.result);
   const healthy = done.filter(f => f.status === 'healthy').length;
+  const diseased = done.filter(f => f.status === 'diseased').length;
   const cell = (n, key, cls) => `<div class="mini-stat ${cls}"><span class="mono">${n}</span><span>${UI.t(key)}</span></div>`;
   document.getElementById('dashDrone').innerHTML = !done.length
     ? UI.empty('drone', UI.t('d_no_field'))
-    : `<div class="mini-stats">${cell(done.length, 'd_images', '')}${cell(healthy, 'st_healthy', 'is-good')}${cell(done.length - healthy, 'st_diseased', 'is-bad')}</div>
-       <div class="split"><span style="width:${healthy / done.length * 100}%"></span></div>
+    : `<div class="mini-stats">${cell(done.length, 'd_images', '')}${cell(healthy, 'st_healthy', 'is-good')}${cell(diseased, 'st_diseased', 'is-bad')}</div>
+       <div class="split"><span style="width:${healthy / (healthy + diseased || 1) * 100}%"></span></div>
        ${done.some(f => f.demo) ? '<p>' + UI.demoBadge('d_demo_scan') + '</p>' : ''}`;
 }
 
@@ -2082,7 +2084,7 @@ UI.details.home = (name, box) => {
     box.classList.add('on-ink');
     box.innerHTML = '<div class="table-list drone-mini">' + droneFiles.filter(f => f.result).map(f => `
       <div class="table-list__row"><span class="table-list__title">${UI.esc(f.name)}</span><span>${UI.esc(f.result.plant)} · ${UI.esc(f.result.disease)}</span>
-      <span class="mono">${UI.esc(f.result.confidence)}</span>${f.demo ? UI.demoBadge() : f.status === 'healthy' ? UI.badge('healthy', UI.t('st_healthy')) : UI.badge('critical', UI.t('st_diseased'))}</div>`).join('') + '</div>';
+      <span class="mono">${UI.esc(f.result.confidence)}</span>${f.demo ? UI.demoBadge() : f.status === 'unclear' ? droneBadge(f) : f.status === 'healthy' ? UI.badge('healthy', UI.t('st_healthy')) : UI.badge('critical', UI.t('st_diseased'))}</div>`).join('') + '</div>';
   }
 };
 
@@ -2092,7 +2094,7 @@ UI.details.stat = (name, box) => {
   if(name === 'accuracy'){
     const mean = average(history.map(h => parseFloat(h.confidence)).filter(Boolean));
     box.classList.add('on-ink');
-    box.innerHTML = UI.facts([['Model', 'EfficientNet-B0'], ['Image size', '224 × 224 px'], ['Classes', '38'], ['Average confidence on your scans', mean && mean.toFixed(1) + '%']]);
+    box.innerHTML = UI.facts([['Model', CropAccuracy.current.model], ['Image size', '224 × 224 px'], ['Classes', CropAccuracy.current.classes], ['Average confidence on your scans', mean && mean.toFixed(1) + '%']]);
   }
   if(name === 'detections'){
     const diseased = history.filter(h => h.healthStatus !== 'Healthy').length;
@@ -2105,8 +2107,11 @@ UI.details.stat = (name, box) => {
       : UI.empty('activity', UI.t('d_no_detect'));
   }
   if(name === 'classes'){
-    box.innerHTML = UI.facts([['Crops', 14], ['Diseases', 26], ['Healthy classes', 12]]) +
-      '<div class="badges">' + ['Apple','Blueberry','Cherry','Corn','Grape','Orange','Peach','Bell pepper','Potato','Raspberry','Soybean','Squash','Strawberry','Tomato'].map(c => UI.badge('plain', c)).join('') + '</div>';
+    const old = CropAccuracy.current.version === 'v0';
+    const crops = old ? ['Apple','Blueberry','Cherry','Corn','Grape','Orange','Peach','Bell pepper','Potato','Raspberry','Soybean','Squash','Strawberry','Tomato']
+      : ['Apple','Banana','Basil','Bean','Blueberry','Broccoli','Cabbage','Cauliflower','Celery','Cherry','Citrus','Coffee','Corn','Cucumber','Eggplant','Garlic','Ginger','Grape','Lettuce','Maple','Orange','Peach','Bell pepper','Plum','Potato','Raspberry','Rice','Soybean','Squash','Strawberry','Tomato','Zucchini'];
+    box.innerHTML = UI.facts([['Crops', crops.length], ['Diseases', old ? 26 : 43], ['Healthy classes', old ? 12 : 28]]) +
+      '<div class="badges">' + crops.map(c => UI.badge('plain', c)).join('') + '</div>';
   }
 };
 
@@ -2808,7 +2813,7 @@ const botResponses = [
   {keywords:['file format','jpg','png','image format','supported format'],response:'📁 <strong>Supported Formats:</strong><br><br>✅ JPG / JPEG<br>✅ PNG<br>✅ Up to 10MB<br>✅ Auto-resized to 224x224<br><br>The system handles formatting automatically!'},
 
   // Diseases
-  {keywords:['disease','what disease','classes','detect','identify','recognize','38 disease','what can detect'],response:'🦠 <strong>I detect 38 diseases across 14 plant types:</strong><br><br>🍎 <strong>Apple</strong>: Scab, Black rot, Cedar rust<br>🍅 <strong>Tomato</strong>: Late/Early blight, Bacterial spot, Yellow curl, Mosaic, Septoria, Target spot, Spider mites, Leaf mold<br>🥔 <strong>Potato</strong>: Late blight, Early blight<br>🌽 <strong>Corn</strong>: Common rust, Northern blight, Cercospora<br>🍇 <strong>Grape</strong>: Black rot, Esca, Leaf blight<br>🍊 <strong>Orange</strong>: Citrus greening<br>🫑 <strong>Pepper</strong>: Bacterial spot<br>🍓 <strong>Strawberry</strong>: Leaf scorch<br>🍒 <strong>Cherry</strong>: Powdery mildew<br>🍑 <strong>Peach</strong>: Bacterial spot<br><br>Upload a leaf to test!'},
+  {keywords:['disease','what disease','classes','detect','identify','recognize','38 disease','what can detect'],response:'🦠 <strong>I recognise {classes} crop-disease classes across {crops} crops</strong> · {model}<br><br>🍎 <strong>Apple</strong>: Scab, Black rot, Cedar rust<br>🍅 <strong>Tomato</strong>: Late/Early blight, Bacterial spot, Yellow curl, Mosaic, Septoria, Target spot, Spider mites, Leaf mold<br>🥔 <strong>Potato</strong>: Late blight, Early blight<br>🌽 <strong>Corn</strong>: Common rust, Northern blight, Cercospora<br>🍇 <strong>Grape</strong>: Black rot, Esca, Leaf blight<br>🍊 <strong>Orange</strong>: Citrus greening<br>🫑 <strong>Pepper</strong>: Bacterial spot<br>🍓 <strong>Strawberry</strong>: Leaf scorch<br>🍒 <strong>Cherry</strong>: Powdery mildew<br>🍑 <strong>Peach</strong>: Bacterial spot<br><br>Upload a leaf to test!'},
 
   // Specific plants
   {keywords:['tomato','tomatoes'],response:'🍅 <strong>Tomato Diseases (10 classes):</strong><br><br>1. Bacterial spot<br>2. Early blight<br>3. Late blight<br>4. Leaf mold<br>5. Septoria leaf spot<br>6. Spider mites<br>7. Target spot<br>8. Yellow leaf curl virus<br>9. Mosaic virus<br>10. Healthy<br><br>💊 Common treatments:<br>• Mancozeb 75 WP<br>• Copper sulfate<br>• Streptomycin'},
@@ -2824,15 +2829,17 @@ const botResponses = [
   {keywords:['blight'],response:'⚠️ <strong>Blight Diseases:</strong><br><br>I detect blight in:<br>• Tomato (Late & Early)<br>• Potato (Late & Early)<br>• Corn (Northern Leaf)<br>• Grape (Leaf Blight)<br><br>💊 General: Mancozeb, Chlorothalonil<br>📅 Apply every 7-10 days in humid weather'},
 
   // Accuracy & Tech
-  {keywords:['accuracy','accurate','reliable','how good','performance'],response:'🎯 <strong>Model Accuracy: 97.76%</strong><br><br>📊 Built using:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 training images</strong><br>• <strong>Transfer Learning</strong> from ImageNet<br>• <strong>Two-phase fine-tuning</strong><br><br>⚡ Response: <strong>0.098 seconds</strong><br><br>Production-grade accuracy!'},
-  {keywords:['mlops','technology','tech stack','built with','architecture','framework'],response:'🚀 <strong>CropAI Tech Stack:</strong><br><br>🧠 <strong>AI:</strong> EfficientNetB0, TensorFlow<br>🐳 <strong>Docker:</strong> Containerization<br>☸️ <strong>Kubernetes:</strong> 2 pods auto-scaling<br>📊 <strong>MLflow:</strong> Experiment tracking<br>📈 <strong>Prometheus + Grafana:</strong> Monitoring<br>🚀 <strong>FastAPI:</strong> REST API<br>🍃 <strong>MongoDB:</strong> User data<br>🔄 <strong>GitHub Actions:</strong> CI/CD'},
+  {keywords:['accuracy','accurate','reliable','how good','performance'],response:'🎯 <strong>Model Accuracy</strong><br><br>{claim}<br><br>📊 Built using:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 training images</strong><br>• <strong>Transfer Learning</strong> from ImageNet<br>• <strong>Two-phase fine-tuning</strong><br><br>⚡ Response: <strong>0.098 seconds</strong>'},
+  {keywords:['mlops','technology','tech stack','built with','architecture','framework'],response:'🚀 <strong>CropAI Tech Stack:</strong><br><br>🧠 <strong>AI:</strong> {model}, {framework}<br>🐳 <strong>Docker:</strong> Containerization<br>☸️ <strong>Kubernetes:</strong> 2 pods auto-scaling<br>📊 <strong>MLflow:</strong> Experiment tracking<br>📈 <strong>Prometheus + Grafana:</strong> Monitoring<br>🚀 <strong>FastAPI:</strong> REST API<br>🍃 <strong>MongoDB:</strong> User data<br>🔄 <strong>GitHub Actions:</strong> CI/CD'},
   {keywords:['docker'],response:'🐳 <strong>Docker in CropAI:</strong><br><br>We package the app (Python, TensorFlow, FastAPI, model) in a container called <code>crop-disease-app</code>.<br><br>Benefits:<br>• Same environment everywhere<br>• Easy deployment<br>• Quick scaling'},
   {keywords:['kubernetes','k8s','minikube'],response:'☸️ <strong>Kubernetes:</strong><br><br>We use <strong>Minikube</strong> with:<br>• 2 replica pods<br>• Auto-scaling<br>• Self-healing<br>• Load balancing<br><br>Handles thousands of requests!'},
   {keywords:['mlflow'],response:'📊 <strong>MLflow:</strong><br><br>Tracks every model training:<br>• Hyperparameters<br>• Metrics (accuracy, loss)<br>• Model versions<br>• Artifacts'},
   {keywords:['prometheus','grafana','monitoring'],response:'📈 <strong>Monitoring:</strong><br><br>• <strong>Prometheus</strong>: collects metrics<br>• <strong>Grafana</strong>: visualizes them<br><br>Real-time API performance & system health!'},
-  {keywords:['cnn','neural network','deep learning','efficientnet','efficientnetb0'],response:'🧠 <strong>EfficientNetB0 (CNN):</strong><br><br>State-of-the-art Google CNN!<br><br>• 5.3M parameters (vs 138M VGG16)<br>• Better accuracy<br>• Faster<br>• Pre-trained on ImageNet (1.2M images)<br><br>Fine-tuned on 54,306 leaf images!'},
-  {keywords:['transfer learning'],response:'📚 <strong>Transfer Learning:</strong><br><br>1. Take EfficientNetB0 pre-trained on 1.2M ImageNet images<br>2. Remove last layer<br>3. Add 38-class classifier<br>4. Fine-tune on plants<br><br>Result: 97.76% accuracy!'},
-  {keywords:['fastapi','api'],response:'🚀 <strong>FastAPI Endpoints:</strong><br><br>• <code>POST /predict</code> — Upload leaf<br>• <code>GET /health</code> — Status check<br>• <code>GET /classes</code> — List 38 diseases<br>• <code>GET /metrics</code> — Prometheus<br>• <code>GET /docs</code> — Swagger UI'},
+  {keywords:['cnn','neural network','deep learning','efficientnet','efficientnetb0','convnext'],
+    response:'🧠 <strong>EfficientNetB0 (CNN, old model v0):</strong><br><br>State-of-the-art Google CNN!<br><br>• 5.3M parameters (vs 138M VGG16)<br>• Better accuracy<br>• Faster<br>• Pre-trained on ImageNet (1.2M images)<br><br>Fine-tuned on 54,306 leaf images!',
+    responseV1:'🧠 <strong>ConvNeXt-Tiny (CNN):</strong><br><br>A modern CNN design from Meta AI.<br><br>• 27.9M parameters<br>• Pre-trained on ImageNet-22k (about 14M images)<br>• Runs on PyTorch<br><br>Fine-tuned on 71 crop-disease classes from 32 crops.'},
+  {keywords:['transfer learning'],response:'📚 <strong>Transfer Learning:</strong><br><br>1. Take {model} pre-trained on {pretrained}<br>2. Remove last layer<br>3. Add {classes}-class classifier<br>4. Fine-tune on plants<br><br>Result: {model_claim}'},
+  {keywords:['fastapi','api'],response:'🚀 <strong>FastAPI Endpoints:</strong><br><br>• <code>POST /predict</code> — Upload leaf<br>• <code>GET /health</code> — Status check<br>• <code>GET /classes</code> — List {classes} classes<br>• <code>GET /metrics</code> — Prometheus<br>• <code>GET /docs</code> — Swagger UI'},
   {keywords:['plantvillage','dataset','training data'],response:'📚 <strong>PlantVillage Dataset:</strong><br><br>Source: Kaggle (free)<br><br>• 54,306 images<br>• 38 classes<br>• 14 plant types<br>• 80/10/10 train/val/test<br>• 224x224 pixels<br><br>Most reliable plant dataset!'},
 
   // Spray & Prevention
@@ -2909,7 +2916,7 @@ const botResponses = [
 
   // Pages
   {keywords:['dashboard'],response:'📊 <strong>Dashboard:</strong><br><br>Your home screen with:<br>• 4 stat cards<br>• Today\'s weather<br>• Soil moisture chart<br>• Recent detections'},
-  {keywords:['leaf scan','scan','leafscan'],response:'💧 <strong>Leaf Scan:</strong><br><br>Main feature!<br>1. Upload photo<br>2. AI analyzes (0.1s)<br>3. Get plant + disease + confidence<br>4. Treatment recommendation<br>5. Auto-saved to history!'},
+  {keywords:['leaf scan','scan','leafscan'],response:'💧 <strong>Leaf Scan:</strong><br><br>Main feature!<br>1. Upload photo<br>2. AI analyzes{latency}<br>3. Get plant + disease + confidence<br>4. Treatment recommendation<br>5. Auto-saved to history!'},
 ];
 
 // ═══════════════ CHATBOT RESPONSE TRANSLATIONS ═══════════════
@@ -2927,25 +2934,25 @@ const chatbotTranslations = {
   },
 
   diseases: {
-    en: '🦠 <strong>I detect 38 diseases across 14 plant types:</strong><br><br>🍎 <strong>Apple</strong>: Scab, Black rot, Cedar rust<br>🍅 <strong>Tomato</strong>: Late/Early blight, Bacterial spot, more<br>🥔 <strong>Potato</strong>: Late blight, Early blight<br>🌽 <strong>Corn</strong>: Common rust, Northern blight<br>🍇 <strong>Grape</strong>: Black rot, Esca<br><br>Upload a leaf to test!',
-    hi: '🦠 <strong>मैं 14 पौधों में 38 रोगों की पहचान करता हूं:</strong><br><br>🍎 <strong>सेब</strong>: स्कैब, ब्लैक रॉट, सीडर रस्ट<br>🍅 <strong>टमाटर</strong>: लेट/अर्ली ब्लाइट, बैक्टीरियल स्पॉट<br>🥔 <strong>आलू</strong>: लेट ब्लाइट, अर्ली ब्लाइट<br>🌽 <strong>मक्का</strong>: कॉमन रस्ट, नॉर्दर्न ब्लाइट<br>🍇 <strong>अंगूर</strong>: ब्लैक रॉट, एस्का<br><br>पत्ती अपलोड करें!',
-    kn: '🦠 <strong>ನಾನು 14 ಸಸ್ಯಗಳಲ್ಲಿ 38 ರೋಗಗಳನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತೇನೆ:</strong><br><br>🍎 <strong>ಸೇಬು</strong>: ಸ್ಕ್ಯಾಬ್, ಬ್ಲ್ಯಾಕ್ ರಾಟ್, ಸೀಡರ್ ರಸ್ಟ್<br>🍅 <strong>ಟೊಮ್ಯಾಟೊ</strong>: ಲೇಟ್/ಅರ್ಲಿ ಬ್ಲೈಟ್, ಬ್ಯಾಕ್ಟೀರಿಯಲ್ ಸ್ಪಾಟ್<br>🥔 <strong>ಆಲೂಗಡ್ಡೆ</strong>: ಲೇಟ್ ಬ್ಲೈಟ್, ಅರ್ಲಿ ಬ್ಲೈಟ್<br>🌽 <strong>ಜೋಳ</strong>: ಕಾಮನ್ ರಸ್ಟ್, ನಾರ್ದರ್ನ್ ಬ್ಲೈಟ್<br><br>ಎಲೆಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ!',
-    te: '🦠 <strong>నేను 14 మొక్కలలో 38 వ్యాధులను గుర్తిస్తాను:</strong><br><br>🍎 <strong>యాపిల్</strong>: స్కాబ్, బ్లాక్ రాట్, సీడర్ రస్ట్<br>🍅 <strong>టమాట</strong>: లేట్/అర్లీ బ్లైట్, బాక్టీరియల్ స్పాట్<br>🥔 <strong>బంగాళదుంప</strong>: లేట్ బ్లైట్, అర్లీ బ్లైట్<br>🌽 <strong>మొక్కజొన్న</strong>: కామన్ రస్ట్, నార్తర్న్ బ్లైట్<br><br>ఆకును అప్‌లోడ్ చేయండి!',
-    ta: '🦠 <strong>நான் 14 தாவரங்களில் 38 நோய்களைக் கண்டறிகிறேன்:</strong><br><br>🍎 <strong>ஆப்பிள்</strong>: ஸ்கேப், பிளாக் ராட், சீடர் ரஸ்ட்<br>🍅 <strong>தக்காளி</strong>: லேட்/அர்லி ப்ளைட், பாக்டீரியல் ஸ்பாட்<br>🥔 <strong>உருளைக்கிழங்கு</strong>: லேட் ப்ளைட், அர்லி ப்ளைட்<br>🌽 <strong>சோளம்</strong>: காமன் ரஸ்ட், நார்த்தர்ன் ப்ளைட்<br><br>இலையை பதிவேற்றவும்!',
-    mr: '🦠 <strong>मी 14 वनस्पतींमध्ये 38 रोग ओळखतो:</strong><br><br>🍎 <strong>सफरचंद</strong>: स्कॅब, ब्लॅक रॉट, सीडर रस्ट<br>🍅 <strong>टोमॅटो</strong>: लेट/अर्ली ब्लाइट, बॅक्टेरियल स्पॉट<br>🥔 <strong>बटाटा</strong>: लेट ब्लाइट, अर्ली ब्लाइट<br>🌽 <strong>मका</strong>: कॉमन रस्ट, नॉर्दर्न ब्लाइट<br><br>पान अपलोड करा!',
-    bn: '🦠 <strong>আমি 14 গাছে 38 রোগ সনাক্ত করি:</strong><br><br>🍎 <strong>আপেল</strong>: স্ক্যাব, ব্ল্যাক রট, সিডার রাস্ট<br>🍅 <strong>টমেটো</strong>: লেট/আর্লি ব্লাইট, ব্যাকটেরিয়াল স্পট<br>🥔 <strong>আলু</strong>: লেট ব্লাইট, আর্লি ব্লাইট<br>🌽 <strong>ভুট্টা</strong>: কমন রাস্ট, নর্দার্ন ব্লাইট<br><br>একটি পাতা আপলোড করুন!',
-    gu: '🦠 <strong>હું 14 છોડમાં 38 રોગો શોધી શકું છું:</strong><br><br>🍎 <strong>સફરજન</strong>: સ્કેબ, બ્લેક રોટ, સીડર રસ્ટ<br>🍅 <strong>ટામેટા</strong>: લેટ/અર્લી બ્લાઈટ, બેક્ટેરિયલ સ્પોટ<br>🥔 <strong>બટાકા</strong>: લેટ બ્લાઈટ, અર્લી બ્લાઈટ<br>🌽 <strong>મકાઈ</strong>: કોમન રસ્ટ, નોર્ધર્ન બ્લાઈટ<br><br>એક પાન અપલોડ કરો!'
+    en: '🦠 <strong>I recognise {classes} crop-disease classes across {crops} crops</strong> · {model}<br><br>🍎 <strong>Apple</strong>: Scab, Black rot, Cedar rust<br>🍅 <strong>Tomato</strong>: Late/Early blight, Bacterial spot, more<br>🥔 <strong>Potato</strong>: Late blight, Early blight<br>🌽 <strong>Corn</strong>: Common rust, Northern blight<br>🍇 <strong>Grape</strong>: Black rot, Esca<br><br>Upload a leaf to test!',
+    hi: '🦠 <strong>मैं {crops} फसलों में {classes} रोग श्रेणियाँ पहचानता हूं</strong> · {model}<br><br>🍎 <strong>सेब</strong>: स्कैब, ब्लैक रॉट, सीडर रस्ट<br>🍅 <strong>टमाटर</strong>: लेट/अर्ली ब्लाइट, बैक्टीरियल स्पॉट<br>🥔 <strong>आलू</strong>: लेट ब्लाइट, अर्ली ब्लाइट<br>🌽 <strong>मक्का</strong>: कॉमन रस्ट, नॉर्दर्न ब्लाइट<br>🍇 <strong>अंगूर</strong>: ब्लैक रॉट, एस्का<br><br>पत्ती अपलोड करें!',
+    kn: '🦠 <strong>ನಾನು {crops} ಬೆಳೆಗಳಲ್ಲಿ {classes} ರೋಗ ವರ್ಗಗಳನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತೇನೆ</strong> · {model}<br><br>🍎 <strong>ಸೇಬು</strong>: ಸ್ಕ್ಯಾಬ್, ಬ್ಲ್ಯಾಕ್ ರಾಟ್, ಸೀಡರ್ ರಸ್ಟ್<br>🍅 <strong>ಟೊಮ್ಯಾಟೊ</strong>: ಲೇಟ್/ಅರ್ಲಿ ಬ್ಲೈಟ್, ಬ್ಯಾಕ್ಟೀರಿಯಲ್ ಸ್ಪಾಟ್<br>🥔 <strong>ಆಲೂಗಡ್ಡೆ</strong>: ಲೇಟ್ ಬ್ಲೈಟ್, ಅರ್ಲಿ ಬ್ಲೈಟ್<br>🌽 <strong>ಜೋಳ</strong>: ಕಾಮನ್ ರಸ್ಟ್, ನಾರ್ದರ್ನ್ ಬ್ಲೈಟ್<br><br>ಎಲೆಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ!',
+    te: '🦠 <strong>నేను {crops} పంటలలో {classes} వ్యాధి రకాలను గుర్తిస్తాను</strong> · {model}<br><br>🍎 <strong>యాపిల్</strong>: స్కాబ్, బ్లాక్ రాట్, సీడర్ రస్ట్<br>🍅 <strong>టమాట</strong>: లేట్/అర్లీ బ్లైట్, బాక్టీరియల్ స్పాట్<br>🥔 <strong>బంగాళదుంప</strong>: లేట్ బ్లైట్, అర్లీ బ్లైట్<br>🌽 <strong>మొక్కజొన్న</strong>: కామన్ రస్ట్, నార్తర్న్ బ్లైట్<br><br>ఆకును అప్‌లోడ్ చేయండి!',
+    ta: '🦠 <strong>நான் {crops} பயிர்களில் {classes} நோய் வகைகளைக் கண்டறிகிறேன்</strong> · {model}<br><br>🍎 <strong>ஆப்பிள்</strong>: ஸ்கேப், பிளாக் ராட், சீடர் ரஸ்ட்<br>🍅 <strong>தக்காளி</strong>: லேட்/அர்லி ப்ளைட், பாக்டீரியல் ஸ்பாட்<br>🥔 <strong>உருளைக்கிழங்கு</strong>: லேட் ப்ளைட், அர்லி ப்ளைட்<br>🌽 <strong>சோளம்</strong>: காமன் ரஸ்ட், நார்த்தர்ன் ப்ளைட்<br><br>இலையை பதிவேற்றவும்!',
+    mr: '🦠 <strong>मी {crops} पिकांमध्ये {classes} रोग प्रकार ओळखतो</strong> · {model}<br><br>🍎 <strong>सफरचंद</strong>: स्कॅब, ब्लॅक रॉट, सीडर रस्ट<br>🍅 <strong>टोमॅटो</strong>: लेट/अर्ली ब्लाइट, बॅक्टेरियल स्पॉट<br>🥔 <strong>बटाटा</strong>: लेट ब्लाइट, अर्ली ब्लाइट<br>🌽 <strong>मका</strong>: कॉमन रस्ट, नॉर्दर्न ब्लाइट<br><br>पान अपलोड करा!',
+    bn: '🦠 <strong>আমি {crops}টি ফসলে {classes}টি রোগের শ্রেণি সনাক্ত করি</strong> · {model}<br><br>🍎 <strong>আপেল</strong>: স্ক্যাব, ব্ল্যাক রট, সিডার রাস্ট<br>🍅 <strong>টমেটো</strong>: লেট/আর্লি ব্লাইট, ব্যাকটেরিয়াল স্পট<br>🥔 <strong>আলু</strong>: লেট ব্লাইট, আর্লি ব্লাইট<br>🌽 <strong>ভুট্টা</strong>: কমন রাস্ট, নর্দার্ন ব্লাইট<br><br>একটি পাতা আপলোড করুন!',
+    gu: '🦠 <strong>હું {crops} પાકમાં {classes} રોગ વર્ગો ઓળખી શકું છું</strong> · {model}<br><br>🍎 <strong>સફરજન</strong>: સ્કેબ, બ્લેક રોટ, સીડર રસ્ટ<br>🍅 <strong>ટામેટા</strong>: લેટ/અર્લી બ્લાઈટ, બેક્ટેરિયલ સ્પોટ<br>🥔 <strong>બટાકા</strong>: લેટ બ્લાઈટ, અર્લી બ્લાઈટ<br>🌽 <strong>મકાઈ</strong>: કોમન રસ્ટ, નોર્ધર્ન બ્લાઈટ<br><br>એક પાન અપલોડ કરો!'
   },
 
   accuracy: {
-    en: '🎯 <strong>Model Accuracy: 97.76%</strong><br><br>📊 Built using:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 training images</strong><br>• <strong>Transfer Learning</strong> from ImageNet<br>• <strong>Two-phase fine-tuning</strong><br><br>⚡ Response: <strong>0.098 seconds</strong>',
-    hi: '🎯 <strong>मॉडल सटीकता: 97.76%</strong><br><br>📊 निर्मित:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 प्रशिक्षण छवियां</strong><br>• <strong>ट्रांसफर लर्निंग</strong><br><br>⚡ प्रतिक्रिया: <strong>0.098 सेकंड</strong>',
-    kn: '🎯 <strong>ಮಾದರಿ ನಿಖರತೆ: 97.76%</strong><br><br>📊 ನಿರ್ಮಿಸಲಾಗಿದೆ:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 ತರಬೇತಿ ಚಿತ್ರಗಳು</strong><br>• <strong>ಟ್ರಾನ್ಸ್‌ಫರ್ ಲರ್ನಿಂಗ್</strong><br><br>⚡ ಪ್ರತಿಕ್ರಿಯೆ: <strong>0.098 ಸೆಕೆಂಡುಗಳು</strong>',
-    te: '🎯 <strong>మోడల్ ఖచ్చితత్వం: 97.76%</strong><br><br>📊 నిర్మించబడింది:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 శిక్షణ చిత్రాలు</strong><br>• <strong>ట్రాన్స్‌ఫర్ లెర్నింగ్</strong><br><br>⚡ ప్రతిస్పందన: <strong>0.098 సెకన్లు</strong>',
-    ta: '🎯 <strong>மாதிரி துல்லியம்: 97.76%</strong><br><br>📊 உருவாக்கப்பட்டது:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 பயிற்சி படங்கள்</strong><br>• <strong>டிரான்ஸ்ஃபர் லேர்னிங்</strong><br><br>⚡ பதில்: <strong>0.098 வினாடிகள்</strong>',
-    mr: '🎯 <strong>मॉडेल अचूकता: 97.76%</strong><br><br>📊 तयार:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 प्रशिक्षण प्रतिमा</strong><br>• <strong>ट्रान्सफर लर्निंग</strong><br><br>⚡ प्रतिसाद: <strong>0.098 सेकंद</strong>',
-    bn: '🎯 <strong>মডেল নির্ভুলতা: 97.76%</strong><br><br>📊 নির্মিত:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 প্রশিক্ষণ ছবি</strong><br>• <strong>ট্রান্সফার লার্নিং</strong><br><br>⚡ প্রতিক্রিয়া: <strong>0.098 সেকেন্ড</strong>',
-    gu: '🎯 <strong>મોડેલ ચોકસાઈ: 97.76%</strong><br><br>📊 બનાવેલ:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 તાલીમ છબીઓ</strong>• <strong>ટ્રાન્સફર લર્નિંગ</strong><br><br>⚡ પ્રતિસાદ: <strong>0.098 સેકન્ડ</strong>'
+    en: '🎯 <strong>Model Accuracy</strong><br><br>{claim}<br><br>📊 Built using:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 training images</strong><br>• <strong>Transfer Learning</strong> from ImageNet<br>• <strong>Two-phase fine-tuning</strong><br><br>⚡ Response: <strong>0.098 seconds</strong>',
+    hi: '🎯 <strong>मॉडल सटीकता</strong><br><br>{claim}<br><br>📊 निर्मित:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 प्रशिक्षण छवियां</strong><br>• <strong>ट्रांसफर लर्निंग</strong><br><br>⚡ प्रतिक्रिया: <strong>0.098 सेकंड</strong>',
+    kn: '🎯 <strong>ಮಾದರಿ ನಿಖರತೆ</strong><br><br>{claim}<br><br>📊 ನಿರ್ಮಿಸಲಾಗಿದೆ:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 ತರಬೇತಿ ಚಿತ್ರಗಳು</strong><br>• <strong>ಟ್ರಾನ್ಸ್‌ಫರ್ ಲರ್ನಿಂಗ್</strong><br><br>⚡ ಪ್ರತಿಕ್ರಿಯೆ: <strong>0.098 ಸೆಕೆಂಡುಗಳು</strong>',
+    te: '🎯 <strong>మోడల్ ఖచ్చితత్వం</strong><br><br>{claim}<br><br>📊 నిర్మించబడింది:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 శిక్షణ చిత్రాలు</strong><br>• <strong>ట్రాన్స్‌ఫర్ లెర్నింగ్</strong><br><br>⚡ ప్రతిస్పందన: <strong>0.098 సెకన్లు</strong>',
+    ta: '🎯 <strong>மாதிரி துல்லியம்</strong><br><br>{claim}<br><br>📊 உருவாக்கப்பட்டது:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 பயிற்சி படங்கள்</strong><br>• <strong>டிரான்ஸ்ஃபர் லேர்னிங்</strong><br><br>⚡ பதில்: <strong>0.098 வினாடிகள்</strong>',
+    mr: '🎯 <strong>मॉडेल अचूकता</strong><br><br>{claim}<br><br>📊 तयार:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 प्रशिक्षण प्रतिमा</strong><br>• <strong>ट्रान्सफर लर्निंग</strong><br><br>⚡ प्रतिसाद: <strong>0.098 सेकंद</strong>',
+    bn: '🎯 <strong>মডেল নির্ভুলতা</strong><br><br>{claim}<br><br>📊 নির্মিত:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 প্রশিক্ষণ ছবি</strong><br>• <strong>ট্রান্সফার লার্নিং</strong><br><br>⚡ প্রতিক্রিয়া: <strong>0.098 সেকেন্ড</strong>',
+    gu: '🎯 <strong>મોડેલ ચોકસાઈ</strong><br><br>{claim}<br><br>📊 બનાવેલ:<br>• <strong>EfficientNetB0</strong> CNN<br>• <strong>54,306 તાલીમ છબીઓ</strong>• <strong>ટ્રાન્સફર લર્નિંગ</strong><br><br>⚡ પ્રતિસાદ: <strong>0.098 સેકન્ડ</strong>'
   },
 
   prevention: {
@@ -3065,7 +3072,7 @@ function findResponse(text){
 
   // First, try to find response in user's selected language
   const translatedResponse = findResponseInLanguage(text);
-  if(translatedResponse) return translatedResponse;
+  if(translatedResponse) return CropAccuracy.fill(translatedResponse);
 
   const lower = text.toLowerCase().trim();
 
@@ -3076,13 +3083,13 @@ function findResponse(text){
   for(const r of botResponses){
     for(const k of r.keywords){
       if(lower.includes(k) && k.length > bestKeywordLength){
-        bestMatch = r.response;
+        bestMatch = CropAccuracy.running.version === 'v1' && r.responseV1 || r.response;
         bestKeywordLength = k.length;
       }
     }
   }
 
-  if(bestMatch) return bestMatch;
+  if(bestMatch) return CropAccuracy.fill(bestMatch);
 
   // Return unknown in user's language
   const lang = currentLang || 'en';
@@ -3147,7 +3154,9 @@ IMPORTANT INSTRUCTIONS:
 8. Use HTML formatting: <br> for line breaks, <strong> for emphasis
 
 ABOUT CROPAI:
-- We detect 38 diseases across 14 plants with 97.76% accuracy
+- The running model (${CropAccuracy.current.model}) recognises ${CropAccuracy.current.classes} crop-disease classes across ${CropAccuracy.current.crops} crops
+- Its measured accuracy: ${CropAccuracy.claim()}
+- If asked about accuracy, always give the lab and real-world figures together, never the lab figure alone
 - Free plan: 5 scans/day | Pro plan: Unlimited (₹99/month)
 - Pro features: Drone scan, Disease forecast, AI chat, Voice assistant
 - Supports 8 Indian languages
@@ -4491,6 +4500,7 @@ function renderDroneThumbnails(){
 
 // Amber whenever the numbers were made up because the scan failed
 const droneBadge = item => item.demo ? UI.demoBadge('d_demo_scan')
+  : item.status === 'unclear' ? UI.badge('high', UI.t(item.result.diagnosis_status === 'not_a_leaf' ? 'v1_not_leaf_short' : 'v1_unsure'))
   : item.status === 'healthy' ? UI.badge('healthy', UI.t('st_healthy')) : UI.badge('critical', UI.t('st_diseased'));
 
 function renderDroneTile(item){
@@ -4561,9 +4571,19 @@ async function processDroneImages(){
 
       if(response.ok){
         const data = await response.json();
-        if(data.status === 'error') throw new Error(data.message); // /predict reports failures with HTTP 200
-        item.result = data;
-        item.status = data.health_status === 'Healthy' ? 'healthy' : 'diseased';
+        // The v1 model may decline to give a diagnosis. That is a real answer, not a failed scan.
+        if(data.diagnosis_status === 'not_a_leaf' || data.diagnosis_status === 'uncertain'){
+          item.result = {diagnosis_status: data.diagnosis_status, response_time: data.response_time,
+            plant: data.diagnosis_status === 'uncertain' ? data.plant + '?' : '–',
+            disease: data.diagnosis_status === 'uncertain' ? data.disease + '?' : '–',
+            health_status: UI.t(data.diagnosis_status === 'uncertain' ? 'v1_unsure' : 'v1_not_leaf_short'),
+            confidence: data.confidence || '–'};
+          item.status = 'unclear';
+        } else {
+          if(data.status === 'error') throw new Error(data.message); // /predict reports failures with HTTP 200
+          item.result = data;
+          item.status = data.health_status === 'Healthy' ? 'healthy' : 'diseased';
+        }
       } else {
         throw new Error('API failed');
       }
@@ -4593,7 +4613,7 @@ async function processDroneImages(){
     }
 
     if(item.status === 'healthy') healthyCount++;
-    else diseasedCount++;
+    else if(item.status === 'diseased') diseasedCount++;
 
     processedCount++;
     activePods--;
@@ -4608,8 +4628,8 @@ async function processDroneImages(){
     document.getElementById('droneProgressBar').style.transform = `scaleX(${processedCount / droneFiles.length})`;
     Motion.progress(processBtn, processedCount / droneFiles.length);
     const split = document.getElementById('droneSplit');
-    split.className = 'split';
-    split.firstElementChild.style.width = (healthyCount / processedCount * 100) + '%';
+    split.className = healthyCount + diseasedCount ? 'split' : 'split split--empty';
+    split.firstElementChild.style.width = (healthyCount / (healthyCount + diseasedCount || 1) * 100) + '%';
 
     // Update thumb
     renderDroneTile(item);
@@ -4640,7 +4660,10 @@ async function processDroneImages(){
   note.innerHTML = UI.icon('alert-triangle', 18) + `<span><strong>${UI.t('d_demo_scan')}.</strong> ${failed} of ${droneFiles.length} images could not be scanned. Their results are made up for the demo.</span>`;
 
   if(failed) showToast(`⚠️ ${failed} of ${droneFiles.length} scans failed. Those results are demo data.`, true);
-  else showToast(`🎉 Analysis complete! ${healthyCount} healthy, ${diseasedCount} diseased`);
+  else {
+    const unclear = droneFiles.filter(f => f.status === 'unclear').length;
+    showToast(`🎉 Analysis complete! ${healthyCount} healthy, ${diseasedCount} diseased${unclear ? `, ${unclear} unclear` : ''}`);
+  }
 }
 
 function showFinalResults(){
@@ -4691,6 +4714,7 @@ function renderFieldHeatmap(){
       cell.title = `${item.result.plant} - ${item.result.disease}`;
     } else {
       cell.classList.add('empty');
+      if(item.status === 'unclear') cell.title = item.result.health_status;
     }
     if(item.demo){
       cell.classList.add('demo');
@@ -4719,7 +4743,8 @@ function downloadDroneReport(){
   const total = droneFiles.length;
   const healthy = droneFiles.filter(f => f.status === 'healthy').length;
   const diseased = droneFiles.filter(f => f.status === 'diseased').length;
-  const healthRate = ((healthy / total) * 100).toFixed(1);
+  const unclear = droneFiles.filter(f => f.status === 'unclear').length;
+  const share = n => ((n / total) * 100).toFixed(1);
   const fake = droneFiles.filter(f => f.demo).length;
 
   let report = `
@@ -4729,8 +4754,8 @@ function downloadDroneReport(){
 
 Date: ${date}
 Total Images Analyzed: ${total}
-Healthy Plants: ${healthy} (${healthRate}%)
-Diseased Plants: ${diseased} (${(100-healthRate).toFixed(1)}%)${fake ? `\nDEMO DATA: ${fake} of these ${total} results are made up because the scan failed. The totals and advice below include them.` : ''}
+Healthy Plants: ${healthy} (${share(healthy)}%)
+Diseased Plants: ${diseased} (${share(diseased)}%)${unclear ? `\nNo Clear Diagnosis: ${unclear} (${share(unclear)}%)` : ''}${fake ? `\nDEMO DATA: ${fake} of these ${total} results are made up because the scan failed. The totals and advice below include them.` : ''}
 
 ═══════════════════════════════════════════════════
 DETAILED RESULTS
@@ -4763,6 +4788,11 @@ RECOMMENDATIONS
 - Apply preventive treatment to surrounding areas
 - Monitor closely over next 7 days
 - Consider drone-spray of affected zones
+
+`;
+  } else if(unclear > 0){
+    report += `⚠️ No disease was confirmed, but ${unclear} of ${total} images had no clear diagnosis.
+- Photograph those plants again: one leaf, close up, in good light
 
 `;
   } else {

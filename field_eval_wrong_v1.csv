@@ -1,0 +1,191 @@
+variant,true,predicted,confidence_percent,filename
+A,Apple___Apple_scab,Cherry_(including_sour)___leaf_spot,63.55,pd_1b321015-6e33-4f18-aade-888f4383fe92.jpeg.jpg
+A,Apple___Apple_scab,Cherry_(including_sour)___leaf_spot,28.93,pd_apple%20scab%20leaf.jpg
+A,Apple___Apple_scab,Cherry_(including_sour)___leaf_spot,19.76,pd_apple%20scabnew.jpg
+A,Apple___Apple_scab,Potato___Early_blight,46.19,pd_apples_apple-scab_02_thm.jpg
+A,Apple___Apple_scab,Grape___downy_mildew,65.13,pd_apples_apple-scab_10_zoom.jpg
+A,Apple___Cedar_apple_rust,Apple___mosaic_virus,57.64,pd_02.-Rust-2017-207u24s.jpg
+A,Apple___Cedar_apple_rust,Bean___rust,59.07,pd_2011-011.jpg
+A,Apple___Cedar_apple_rust,Apple___Apple_scab,27.58,pd_20130610_110514.jpg
+A,Apple___Cedar_apple_rust,Peach___leaf_curl,17.79,pd_99e886623c2080c22f6519b0e708c531.jpg
+A,Apple___healthy,Orange___Haunglongbing_(Citrus_greening),42.09,pd_20180511_090912-14gtw8a-e1526047952754.jpg
+A,Apple___healthy,Cherry_(including_sour)___healthy,70.92,pd_4120978-single-green-leaf-of-apple-tree.jpg
+A,Blueberry___healthy,Soybean___healthy,28.48,pd_blueberry-leaves-normal-above-and-iron-deficient-below-bgahf8.jpg
+A,Blueberry___healthy,Cherry_(including_sour)___leaf_spot,25.46,pd_northern-highbush-blueberry-blue-huckleberry-vaccinium-corymbosum-EHNXRR.jpg
+A,Blueberry___healthy,Bean___rust,38.02,pd_P1200701+Vaccinium+ovalifolium+Oval-leaf+Blueberry+leaf+margin+Heather+Meadows+cr.jpg
+A,Blueberry___healthy,Apple___healthy,85.70,pd_stock-photo-green-blueberry-leaf-isolated-with-clipping-path-550344304.jpg
+A,Blueberry___healthy,Plum___healthy,92.07,pd_vaccinium-angustifolium-low-bush-blueberry_0830_124221.jpg
+A,Blueberry___healthy,Plum___healthy,36.00,pd_vaccinium_angustifolium_leaf2.JPG.jpg
+A,Cherry_(including_sour)___healthy,Plum___healthy,33.51,pd_prunsero_leaf1.jpg
+A,Cherry_(including_sour)___healthy,Plum___healthy,43.14,pd_prunus-virginiana-le-gmittelhauser.jpg
+A,Cherry_(including_sour)___healthy,Plum___healthy,77.67,pd_red-cherry-tree-leaf-isolated-crisp-white-background-35742030.jpg
+A,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,56.71,pd_IMG_42231.jpg
+A,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,55.96,pd_rsz0803Figure6.jpg
+A,Corn_(maize)___Common_rust_,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,33.14,pd_0796.52srusttelia.jpg
+A,Corn_(maize)___Common_rust_,Garlic___rust,25.11,pd_12-19striprustJIM.jpg
+A,Corn_(maize)___Common_rust_,Garlic___rust,70.54,pd_393.jpg
+A,Corn_(maize)___Common_rust_,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,58.01,pd_80104747.jpg
+A,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,72.06,pd_02c.jpg
+A,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,87.25,pd_0796.20graylssymt.jpg
+A,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,74.18,pd_07c.jpg
+A,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,87.59,pd_1321189.jpg
+A,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,44.87,pd_2013Corn_GrayLeafSpot_0815_0003.JPG.jpg
+A,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,83.97,pd_corn-disease-update-fig-3-gray-leaf-spot.jpg
+A,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,95.61,pd_corn-gray-leaf-spot-f4.jpg
+A,Grape___healthy,Maple___healthy,57.99,pd_0000.jpg
+A,Peach___healthy,Cherry_(including_sour)___healthy,91.28,pd_00pe.jpg
+A,Peach___healthy,Peach___Bacterial_spot,32.46,pd_7190f27ead55c0f6e3ff8b982972810a5446a9713a49d_1260x1260.jpg
+A,Peach___healthy,Banana___healthy,44.82,pd_depositphotos_3786198-Peach-leaf.jpg
+A,Peach___healthy,Ginger___healthy,34.92,pd_peach-leaf-16690421.jpg
+A,Peach___healthy,Cherry_(including_sour)___healthy,36.92,pd_rose_tree_220430.jpg
+A,Peach___healthy,Banana___healthy,79.79,pd_stock-photo-peach-tree-leaf-isolated-over-white-background-back-side-64472731.jpg
+A,"Pepper,_bell___Bacterial_spot",Tomato___Bacterial_spot,48.57,pd_00.jpg
+A,"Pepper,_bell___Bacterial_spot",Tomato___Bacterial_spot,34.65,pd_000.jpg
+A,"Pepper,_bell___Bacterial_spot",Citrus___canker,62.66,pd_Bacterial-spot-pepper2.jpg
+A,"Pepper,_bell___healthy",Plum___healthy,54.68,pd_4825902504_5fa80b65b8_z.jpg
+A,"Pepper,_bell___healthy","Pepper,_bell___Bacterial_spot",83.12,pd_IMG_1629.JPG_1507122477.jpg
+A,"Pepper,_bell___healthy",Orange___Haunglongbing_(Citrus_greening),67.70,pd_why-are-my-pepper-plants-yellow-yellow-pepper-plants-yellow-leaves-green-veins-pepper-plants-yellow-veins.jpg
+A,Potato___Early_blight,Potato___Late_blight,85.67,pd_3023.jpg
+A,Potato___Early_blight,Potato___Late_blight,87.13,pd_backus-056-potato-blight.jpg
+A,Potato___Early_blight,Tomato___Early_blight,80.07,pd_early-blight-or-target-spot-alternaria-solani-lesions-on-a-tomato-AXK6AY.jpg
+A,Potato___Early_blight,Potato___Late_blight,39.49,pd_potato-blight-phytophthora-infestans-close-up-of-upper-surface-of-BMMRXC.jpg
+A,Potato___Late_blight,Potato___Early_blight,89.52,pd_1421_0.jpeg_itok=FMtmgePj.jpg
+A,Potato___Late_blight,Tomato___Late_blight,81.96,pd_20090710-lateblight.jpg
+A,Potato___Late_blight,Tomato___Late_blight,41.90,pd_5816740026_d42ef24413_Phytophthora-Infestans.jpg
+A,Soybean___healthy,Cherry_(including_sour)___leaf_spot,32.30,pd_07feb_ma_sbr3.JPG.jpg
+A,Soybean___healthy,Bean___healthy,63.04,pd_fresh-soy-leaves-isolated-on-260nw-667193923.jpg
+A,Soybean___healthy,Raspberry___healthy,77.47,pd_leaf-raspberry-isolated-on-a-white-stock-photography-image-10106222-1625198.jpg
+A,Soybean___healthy,Plum___healthy,57.92,pd_resistance1c.jpg
+A,Squash___Powdery_mildew,Grape___downy_mildew,30.60,pd_powdery-mildew-erysiphe-plantani-on-young-sycamore-leaves-b774tm.jpg
+A,Squash___Powdery_mildew,Cucumber___Powdery_mildew,76.72,pd_Powdery-Mildew-on-squash.jpg
+A,Squash___Powdery_mildew,Grape___downy_mildew,85.69,pd_surface.jpg
+A,Tomato___Bacterial_spot,Apple___mosaic_virus,28.94,pd_%2320+Bacterial+Spot+and+Speck.jpg
+A,Tomato___Bacterial_spot,Tomato___Early_blight,57.08,pd_07.17.18-Common_Tomato_Diseases_Canker-258x300.jpg
+A,Tomato___Bacterial_spot,"Pepper,_bell___Bacterial_spot",55.53,pd_bact-spot-fig-1.jpg
+A,Tomato___Bacterial_spot,"Pepper,_bell___Bacterial_spot",32.94,pd_Bacterial_spots563.jpg
+A,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,39.89,pd_Tom_Bact7.jpg
+A,Tomato___Bacterial_spot,Tomato___Early_blight,41.75,pd_Tomato%2BBacterial%2BSpot%2Bon%2BLeaves.jpg
+A,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,59.75,pd_tomato_V8.jpg
+A,Tomato___Early_blight,Tomato___Late_blight,44.20,pd_039b47d574bc4bb8a14259a1cd96a741.jpg
+A,Tomato___Early_blight,Potato___Early_blight,34.27,pd_Shoemaker_7068.JPG.jpg
+A,Tomato___Early_blight,Tomato___Bacterial_spot,28.86,pd_tomato_early-blight_01_zoom.jpg
+A,Tomato___healthy,Tomato___Early_blight,32.95,pd_90e2c0.jpg
+A,Tomato___healthy,"Pepper,_bell___healthy",95.49,pd_DSCN1015.JPG.jpg
+A,Tomato___healthy,Tomato___Leaf_Mold,78.89,pd_IMG_1246.jpg
+A,Tomato___healthy,Tomato___Late_blight,33.85,pd_Tomato_leaf.jpg
+A,Tomato___Late_blight,Tomato___Leaf_Mold,29.35,pd_18c.jpg
+A,Tomato___Late_blight,Potato___Early_blight,58.27,pd_70.jpg
+A,Tomato___Late_blight,Tomato___Leaf_Mold,41.22,pd_image.jpg
+A,Tomato___Late_blight,Tomato___Early_blight,37.84,pd_IMG_5808.jpg
+A,Tomato___Late_blight,Tomato___Early_blight,92.92,pd_LateBlt09_06.jpg
+A,Tomato___Leaf_Mold,Orange___Haunglongbing_(Citrus_greening),44.50,pd_BIGSD.jpg
+A,Tomato___Leaf_Mold,Tomato___Early_blight,52.86,pd_black_leaf_mold_in_zina_tina.jpg
+A,Tomato___Septoria_leaf_spot,Bean___rust,54.34,pd_0.jpg
+A,Tomato___Septoria_leaf_spot,Tomato___Early_blight,49.90,pd_2STEM.jpg
+A,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,62.49,pd_6134794031202304.jpeg.jpg
+A,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,80.03,pd_6447731_orig.jpg
+A,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,44.20,pd_7-17-Photo3_Septoria-MARY.jpg
+A,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,55.83,pd_RARZ4.jpg
+A,Tomato___Septoria_leaf_spot,Tomato___Early_blight,48.40,pd_sept4disease-019.jpg
+A,Tomato___Tomato_mosaic_virus,Tomato___healthy,46.07,pd_9511.img.jpg
+A,Tomato___Tomato_mosaic_virus,Apple___mosaic_virus,36.06,pd_D%29AlfMov.jpg
+A,Tomato___Tomato_mosaic_virus,Apple___mosaic_virus,44.33,pd_everystockphoto-21099455-l.jpg
+A,Tomato___Tomato_mosaic_virus,"Pepper,_bell___healthy",66.02,pd_ill-tomato-of-tomato-mosaic-virus-DBE17N.jpg
+A,Tomato___Tomato_mosaic_virus,Tomato___Leaf_Mold,24.04,pd_Tomato-Mosaic-1wdr2jx-300x225.jpg
+A,Tomato___Tomato_mosaic_virus,Tomato___healthy,45.20,pd_tomato_virus_04_zoom.jpg
+A,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___healthy,94.88,pd_17fc47.jpg
+A,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___Tomato_mosaic_virus,47.38,pd_8226402877_9abf151b5b_b.jpg
+A,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Apple___mosaic_virus,26.77,pd_glyphosate.jpg
+B,Apple___Apple_scab,Cherry_(including_sour)___leaf_spot,73.38,pd_1b321015-6e33-4f18-aade-888f4383fe92.jpeg.jpg
+B,Apple___Apple_scab,Cherry_(including_sour)___leaf_spot,25.02,pd_816.jpg
+B,Apple___Apple_scab,Apple___Cedar_apple_rust,54.43,pd_apples_apple-scab_10_zoom.jpg
+B,Apple___Cedar_apple_rust,Apple___mosaic_virus,40.89,pd_02.-Rust-2017-207u24s.jpg
+B,Apple___Cedar_apple_rust,Bean___rust,76.14,pd_2011-011.jpg
+B,Apple___Cedar_apple_rust,Apple___Apple_scab,27.47,pd_20130610_110514.jpg
+B,Apple___Cedar_apple_rust,Cherry_(including_sour)___leaf_spot,16.78,pd_99e886623c2080c22f6519b0e708c531.jpg
+B,Apple___healthy,Orange___Haunglongbing_(Citrus_greening),70.36,pd_20180511_090912-14gtw8a-e1526047952754.jpg
+B,Apple___healthy,Cherry_(including_sour)___healthy,71.95,pd_4120978-single-green-leaf-of-apple-tree.jpg
+B,Apple___healthy,Soybean___healthy,38.13,pd_apple-leaf-14319997.jpg
+B,Blueberry___healthy,Cherry_(including_sour)___leaf_spot,16.80,pd_northern-highbush-blueberry-blue-huckleberry-vaccinium-corymbosum-EHNXRR.jpg
+B,Blueberry___healthy,Bean___rust,61.50,pd_P1200701+Vaccinium+ovalifolium+Oval-leaf+Blueberry+leaf+margin+Heather+Meadows+cr.jpg
+B,Blueberry___healthy,Apple___healthy,87.37,pd_stock-photo-green-blueberry-leaf-isolated-with-clipping-path-550344304.jpg
+B,Blueberry___healthy,Plum___healthy,66.96,pd_vaccinium-angustifolium-low-bush-blueberry_0830_124221.jpg
+B,Blueberry___healthy,Potato___healthy,51.46,pd_vaccinium_angustifolium_leaf2.JPG.jpg
+B,Cherry_(including_sour)___healthy,Cherry_(including_sour)___leaf_spot,33.27,pd_prunsero_leaf2.jpg
+B,Cherry_(including_sour)___healthy,Plum___healthy,38.55,pd_prunus-virginiana-le-gmittelhauser.jpg
+B,Cherry_(including_sour)___healthy,Plum___healthy,78.02,pd_red-cherry-tree-leaf-isolated-crisp-white-background-35742030.jpg
+B,Cherry_(including_sour)___healthy,Plum___healthy,34.24,pd_three-vibrant-leaves-bird-cherry-tree-13905898.jpg
+B,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,46.17,pd_IMG_42231.jpg
+B,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,62.75,pd_rsz0803Figure6.jpg
+B,Corn_(maize)___Common_rust_,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,49.69,pd_0796.52srusttelia.jpg
+B,Corn_(maize)___Common_rust_,Garlic___rust,67.81,pd_12-19striprustJIM.jpg
+B,Corn_(maize)___Common_rust_,Garlic___rust,82.90,pd_393.jpg
+B,Corn_(maize)___Common_rust_,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,43.78,pd_80104747.jpg
+B,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,84.88,pd_0796.20graylssymt.jpg
+B,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,74.01,pd_07c.jpg
+B,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,70.48,pd_1321189.jpg
+B,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,36.64,pd_2013Corn_GrayLeafSpot_0815_0003.JPG.jpg
+B,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,87.15,pd_corn-disease-update-fig-3-gray-leaf-spot.jpg
+B,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,93.89,pd_corn-gray-leaf-spot-f4.jpg
+B,Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Common_rust_,39.07,pd_Corn-SCLB-2017-1.jpg
+B,Grape___Black_rot,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),28.92,pd_Black%20rot%20on%20foliage2.jpg
+B,Grape___Black_rot,Grape___downy_mildew,53.58,pd_grape_F15a.jpg
+B,Grape___Black_rot,Grape___downy_mildew,60.43,pd_piano%20gully%20spray%20seed%20damage%2006%20%289%29.JPG.jpg
+B,Grape___healthy,Maple___healthy,59.68,pd_0000.jpg
+B,Peach___healthy,Cherry_(including_sour)___healthy,73.45,pd_00pe.jpg
+B,Peach___healthy,Banana___healthy,61.34,pd_depositphotos_3786198-Peach-leaf.jpg
+B,Peach___healthy,Banana___healthy,46.97,pd_stock-photo-peach-leaf-isolated-on-white-background-281097503.jpg
+B,Peach___healthy,Banana___healthy,80.94,pd_stock-photo-peach-tree-leaf-isolated-over-white-background-back-side-64472731.jpg
+B,"Pepper,_bell___Bacterial_spot",Tomato___Bacterial_spot,41.95,pd_00.jpg
+B,"Pepper,_bell___Bacterial_spot",Citrus___canker,65.33,pd_Bacterial-spot-pepper2.jpg
+B,"Pepper,_bell___healthy",Plum___healthy,33.85,pd_4825902504_5fa80b65b8_z.jpg
+B,"Pepper,_bell___healthy","Pepper,_bell___Bacterial_spot",66.96,pd_IMG_1629.JPG_1507122477.jpg
+B,"Pepper,_bell___healthy",Orange___Haunglongbing_(Citrus_greening),38.33,pd_why-are-my-pepper-plants-yellow-yellow-pepper-plants-yellow-leaves-green-veins-pepper-plants-yellow-veins.jpg
+B,Potato___Early_blight,Potato___Late_blight,77.11,pd_3023.jpg
+B,Potato___Early_blight,Potato___Late_blight,85.72,pd_backus-056-potato-blight.jpg
+B,Potato___Early_blight,Tomato___Early_blight,78.27,pd_early-blight-or-target-spot-alternaria-solani-lesions-on-a-tomato-AXK6AY.jpg
+B,Potato___Early_blight,"Pepper,_bell___Bacterial_spot",38.86,pd_potato-blight-phytophthora-infestans-close-up-of-upper-surface-of-BMMRXC.jpg
+B,Potato___Late_blight,Potato___Early_blight,85.37,pd_1421_0.jpeg_itok=FMtmgePj.jpg
+B,Potato___Late_blight,Tomato___Late_blight,69.58,pd_20090710-lateblight.jpg
+B,Potato___Late_blight,Tomato___Early_blight,33.98,pd_5816740026_d42ef24413_Phytophthora-Infestans.jpg
+B,Soybean___healthy,Bean___rust,37.22,pd_07feb_ma_sbr3.JPG.jpg
+B,Soybean___healthy,Bean___healthy,42.86,pd_fresh-soy-leaves-isolated-on-260nw-667193923.jpg
+B,Soybean___healthy,Raspberry___healthy,38.72,pd_leaf-raspberry-isolated-on-a-white-stock-photography-image-10106222-1625198.jpg
+B,Soybean___healthy,Plum___healthy,55.98,pd_resistance1c.jpg
+B,Squash___Powdery_mildew,Grape___downy_mildew,36.43,pd_powdery-mildew-erysiphe-plantani-on-young-sycamore-leaves-b774tm.jpg
+B,Squash___Powdery_mildew,Cucumber___Powdery_mildew,67.63,pd_Powdery-Mildew-on-squash.jpg
+B,Squash___Powdery_mildew,Grape___downy_mildew,80.02,pd_surface.jpg
+B,Tomato___Bacterial_spot,Apple___mosaic_virus,25.03,pd_%2320+Bacterial+Spot+and+Speck.jpg
+B,Tomato___Bacterial_spot,Tomato___Early_blight,49.20,pd_07.17.18-Common_Tomato_Diseases_Canker-258x300.jpg
+B,Tomato___Bacterial_spot,"Pepper,_bell___Bacterial_spot",50.27,pd_bact-spot-fig-1.jpg
+B,Tomato___Bacterial_spot,Potato___Early_blight,29.80,pd_Bacterial_spots563.jpg
+B,Tomato___Bacterial_spot,Tomato___Septoria_leaf_spot,52.46,pd_tomato_V8.jpg
+B,Tomato___Early_blight,Tomato___Late_blight,38.97,pd_039b47d574bc4bb8a14259a1cd96a741.jpg
+B,Tomato___Early_blight,Tomato___Late_blight,24.73,pd_bugs-and-blight-061.jpg
+B,Tomato___Early_blight,Potato___Early_blight,36.48,pd_Shoemaker_7068.JPG.jpg
+B,Tomato___healthy,"Pepper,_bell___healthy",95.70,pd_DSCN1015.JPG.jpg
+B,Tomato___healthy,Tomato___Leaf_Mold,37.51,pd_IMG_1246.jpg
+B,Tomato___Late_blight,Potato___Late_blight,37.23,pd_110822-206-Tomato-blight.jpg
+B,Tomato___Late_blight,Tomato___Leaf_Mold,42.45,pd_18c.jpg
+B,Tomato___Late_blight,Potato___Early_blight,46.99,pd_70.jpg
+B,Tomato___Late_blight,Tomato___Leaf_Mold,36.80,pd_image.jpg
+B,Tomato___Late_blight,Tomato___Early_blight,51.31,pd_LateBlt09_06.jpg
+B,Tomato___Leaf_Mold,Orange___Haunglongbing_(Citrus_greening),21.04,pd_BIGSD.jpg
+B,Tomato___Leaf_Mold,Tomato___Early_blight,29.09,pd_black_leaf_mold_in_zina_tina.jpg
+B,Tomato___Septoria_leaf_spot,Bean___rust,24.22,pd_0.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,55.09,pd_2STEM.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,50.44,pd_55830b60a7cf2.image.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,56.64,pd_6134794031202304.jpeg.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,68.97,pd_6447731_orig.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,48.20,pd_7-17-Photo3_Septoria-MARY.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,50.48,pd_early-blight-septoria-ls-fig-3.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Bacterial_spot,54.68,pd_RARZ4.jpg
+B,Tomato___Septoria_leaf_spot,Tomato___Early_blight,39.25,pd_sept4disease-019.jpg
+B,Tomato___Tomato_mosaic_virus,Tomato___healthy,57.06,pd_9511.img.jpg
+B,Tomato___Tomato_mosaic_virus,Apple___mosaic_virus,32.95,pd_D%29AlfMov.jpg
+B,Tomato___Tomato_mosaic_virus,Apple___mosaic_virus,63.23,pd_everystockphoto-21099455-l.jpg
+B,Tomato___Tomato_mosaic_virus,Tomato___healthy,17.71,pd_page_2.jpg
+B,Tomato___Tomato_mosaic_virus,Tomato___Leaf_Mold,22.98,pd_tmv-tomato-9.jpg
+B,Tomato___Tomato_mosaic_virus,Tomato___Leaf_Mold,74.87,pd_Tomato-Mosaic-1wdr2jx-300x225.jpg
+B,Tomato___Tomato_mosaic_virus,Tomato___healthy,56.44,pd_tomato_virus_04_zoom.jpg
+B,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato___healthy,95.39,pd_17fc47.jpg

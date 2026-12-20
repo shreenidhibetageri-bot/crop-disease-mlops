@@ -237,11 +237,11 @@ html:not([lang="en"]) .ui-v2 .hero h1{line-height:1.35;letter-spacing:0;}
         <span class="badge badge--high" data-i18n="d_demo">Demo data</span>
       </div>
       <div class="trust-stat card">
-        <div class="num">97.76%</div>
-        <div class="label" data-i18n="t_acc">Detection Accuracy</div>
+        <div class="num" data-acc="top1">60.6%</div>
+        <div class="label" data-acc="claim">99.1% on lab images, 60.6% top-1 and 93.2% top-3 on real-world web photos (236 images, 27 classes)</div>
       </div>
       <div class="trust-stat card">
-        <div class="num">38</div>
+        <div class="num" data-acc="classes">71</div>
         <div class="label" data-i18n="t_classes">Disease Classes</div>
       </div>
       <div class="trust-stat card">
@@ -366,6 +366,7 @@ html:not([lang="en"]) .ui-v2 .hero h1{line-height:1.35;letter-spacing:0;}
 <script src="js/icons.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/accuracy.js"></script>
 <script>
 let billingPeriod = 'monthly';
 let selectedPaymentMethod = 'upi';

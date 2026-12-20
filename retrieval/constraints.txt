@@ -1,0 +1,12 @@
+# Keeps the backend's pinned packages in place when adding the retrieval dependencies.
+numpy==1.23.5
+tensorflow==2.12.0
+# setuptools 82+ no longer ships pkg_resources, which older packages here import.
+setuptools==57.4.0
+# huggingface_hub 1.x and later would upgrade click and idna.
+huggingface_hub<1
+# 1.9+ needs numpy>=1.25. On Windows, 1.8.0 crashes next to torch ("OMP: Error #15":
+# two LLVM/Intel OpenMP runtimes in one process). 1.7.4 uses a different runtime.
+faiss-cpu==1.7.4
+torch==2.5.1
+torchvision==0.20.1

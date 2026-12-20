@@ -10,13 +10,14 @@ REQUIREMENTS:
 3. Run: uvicorn api.main:app --host 0.0.0.0 --port 8000
 """
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
-from typing import Optional
+from typing import Literal, Optional
 from datetime import datetime
-import tensorflow as tf
 from PIL import Image
 import numpy as np
 import io
@@ -34,6 +35,13 @@ from database import (
     init_mongodb, create_user, get_user, update_user, verify_password,
     save_prediction, get_user_history, get_all_predictions, get_statistics
 )
+from security import get_setting
+import v1_model
+
+# Model used when a request does not choose one: MODEL_VERSION=v0 (default) or v1.
+MODEL_VERSION = get_setting("MODEL_VERSION", "v0").lower()
+if MODEL_VERSION not in ("v0", "v1"):
+    raise ValueError(f"MODEL_VERSION must be v0 or v1, not {MODEL_VERSION!r}")
 
 # ═══════════════ APP INITIALIZATION ═══════════════
 app = FastAPI(title="CropAI API", version="2.0", description="Disease Detection with MongoDB")
@@ -47,8 +55,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Thumbnails of the v1 similar cases
+if os.path.isdir(v1_model.THUMBS_DIR):
+    app.mount(v1_model.THUMBS_URL, StaticFiles(directory=v1_model.THUMBS_DIR), name="v1_thumbs")
+
 # ═══════════════ GLOBAL VARIABLES ═══════════════
 model = None
+model_load_attempted = False
 class_names = []
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "crop_disease_model.h5")
 CLASSES_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "class_names.json")
@@ -57,13 +70,46 @@ CLASSES_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "class_na
 # ═══════════════ STARTUP EVENT ═══════════════
 @app.on_event("startup")
 async def startup_event():
-    global model, class_names
-    
     print("🚀 Starting CropAI API...")
     
     # Initialize MongoDB
     print("📊 Initializing MongoDB...")
     init_mongodb()
+    
+    # Only the default model is loaded here; the other one loads if a request asks for it
+    if MODEL_VERSION == "v0":
+        load_v0_model()
+    else:
+        print("🧠 Loading AI model v1...")
+        try:
+            v1_model.load()
+            print("✅ Model v1 and similar-cases index loaded successfully!")
+        except Exception as e:
+            print(f"❌ Model loading error: {e}")
+            import traceback
+            traceback.print_exc()
+
+
+def read_v0_class_names():
+    """Read class_names.json: a list, {"Class1": 0, ...} or {"0": "Class1", ...}."""
+    with open(CLASSES_PATH, 'r') as f:
+        class_data = json.load(f)
+    if isinstance(class_data, list):
+        return class_data
+    names = [None] * len(class_data)
+    for key, value in class_data.items():
+        if isinstance(value, int):
+            names[value] = key
+        else:
+            names[int(key)] = value
+    return names
+
+
+def load_v0_model():
+    """Load the v0 Keras model. TensorFlow is imported here so that v1 never needs it."""
+    global model, class_names, model_load_attempted
+    model_load_attempted = True
+    import tensorflow as tf
     
     # Load model
     print("🧠 Loading AI model...")
@@ -72,28 +118,7 @@ async def startup_event():
         print("✅ Model loaded successfully!")
         
         # Load class names from class_names.json
-        with open(CLASSES_PATH, 'r') as f:
-            class_data = json.load(f)
-            
-            # Handle different formats
-            if isinstance(class_data, list):
-                # Format: ["Class1", "Class2", ...]
-                class_names = class_data
-            elif isinstance(class_data, dict):
-                # Format: {"0": "Class1", "1": "Class2"} OR {"Class1": 0, "Class2": 1}
-                first_key = list(class_data.keys())[0]
-                first_val = list(class_data.values())[0]
-                
-                if isinstance(first_val, int):
-                    # Format: {"Class1": 0, "Class2": 1}
-                    class_names = [None] * len(class_data)
-                    for name, idx in class_data.items():
-                        class_names[idx] = name
-                else:
-                    # Format: {"0": "Class1", "1": "Class2"}
-                    class_names = [None] * len(class_data)
-                    for idx, name in class_data.items():
-                        class_names[int(idx)] = name
+        class_names = read_v0_class_names()
         
         print(f"✅ Total classes loaded: {len(class_names)}")
         print(f"First 5 classes: {class_names[:5]}")
@@ -166,19 +191,27 @@ async def root():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "model_loaded": model is not None}
+    loaded = v1_model.is_loaded() if MODEL_VERSION == "v1" else model is not None
+    return {"status": "ok", "model_loaded": loaded}
 
 
 @app.get("/classes")
-async def get_classes():
-    return {"classes": class_names, "total": len(class_names)}
+async def get_classes(model_version: Optional[Literal["v0", "v1"]] = Query(None, alias="model")):
+    """Supported classes: 38 for v0, 71 for v1."""
+    if (model_version or MODEL_VERSION) == "v1":
+        names = v1_model.class_names()
+    else:
+        names = class_names if MODEL_VERSION == "v0" else read_v0_class_names()
+    return {"classes": names, "total": len(names)}
 
 
 @app.get("/stats")
-async def get_stats_old():
-    """Original stats endpoint - kept for compatibility"""
+async def get_stats_old(model_version: Optional[Literal["v0", "v1"]] = Query(None, alias="model")):
+    """Model figures. The v0 reply is the original one, kept for compatibility."""
+    if (model_version or MODEL_VERSION) == "v1":
+        return v1_model.stats()
     return {
-        "total_classes": len(class_names),
+        "total_classes": len(class_names if MODEL_VERSION == "v0" else read_v0_class_names()),
         "accuracy": "97.76%",
         "model": "EfficientNetB0",
         "response_time": "0.098s"
@@ -187,9 +220,18 @@ async def get_stats_old():
 
 # ═══════════════ PREDICTION ENDPOINT ═══════════════
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)):
-    """Disease detection endpoint"""
+async def predict(
+    request: Request,
+    file: UploadFile = File(...),
+    model_version: Optional[Literal["v0", "v1"]] = Query(None, alias="model"),
+):
+    """Disease detection endpoint. ?model=v0 or ?model=v1 overrides MODEL_VERSION for one request."""
+    if (model_version or MODEL_VERSION) == "v1":
+        return await run_in_threadpool(predict_v1, await file.read(), str(request.base_url))
+    
     try:
+        if not model_load_attempted:
+            load_v0_model()
         start_time = time.time()
         
         # Read and process image
@@ -259,6 +301,36 @@ async def predict(file: UploadFile = File(...)):
         import traceback
         traceback.print_exc()
         return {"status": "error", "message": str(e)}
+
+
+def predict_v1(contents, base_url):
+    """v1 prediction. Runs in a worker thread because it blocks."""
+    try:
+        start_time = time.time()
+        result = v1_model.predict(Image.open(io.BytesIO(contents)), base_url)
+        response_time = time.time() - start_time
+        result["response_time"] = f"{response_time:.3f}s"
+        
+        # Save to MongoDB, as v0 does, but only a confident diagnosis
+        if result["diagnosis_status"] == "ok":
+            try:
+                save_prediction({
+                    "user_email": "anonymous",
+                    "plant": result["plant"],
+                    "disease": result["disease"],
+                    "confidence": result["confidence"],
+                    "status": result["health_status"].lower(),
+                    "response_time": response_time
+                })
+            except Exception as e:
+                print(f"MongoDB save error (non-critical): {e}")
+        
+        return result
+    
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return {"status": "error", "message": str(e), "model_version": "v1"}
 
 
 def get_recommendation(plant, disease):
@@ -400,9 +472,7 @@ async def get_stats_mongodb():
 import socket
 import urllib.error
 import urllib.request
-from fastapi import Request, Response
-from starlette.concurrency import run_in_threadpool
-from security import get_setting
+from fastapi import Response
 
 CHAT_MODELS = ["gemini-2.5-flash-lite", "gemini-flash-latest"]  # tried in this order
 CHAT_TIMEOUT_SECONDS = 20

@@ -115,9 +115,9 @@ html:not([lang="en"]) .form-title{font-size:32px;line-height:1.35;letter-spacing
       <p class="brand-subtitle" data-i18n="brand_sub">Upload a leaf, get the disease, the medicine and the dose in under a second. In 8 Indian languages.</p>
     </div>
     <div class="brand-stats enter" style="--i:2">
-      <div class="brand-stat"><strong>97.76%</strong><span data-i18n="stat_acc">test accuracy</span></div>
-      <div class="brand-stat"><strong>38</strong><span data-i18n="stat_cls">disease classes</span></div>
-      <div class="brand-stat"><strong>0.098 s</strong><span data-i18n="stat_scan">per scan</span></div>
+      <div class="brand-stat"><strong data-acc="top1">60.6%</strong><span data-acc="claim">99.1% on lab images, 60.6% top-1 and 93.2% top-3 on real-world web photos (236 images, 27 classes)</span></div>
+      <div class="brand-stat"><strong data-acc="classes">71</strong><span data-i18n="stat_cls">disease classes</span></div>
+      <div class="brand-stat"><strong data-acc="latency">0.098 s</strong><span data-acc="latency_note">Old model (v0): per scan</span></div>
     </div>
   </div>
 
@@ -314,6 +314,7 @@ html:not([lang="en"]) .form-title{font-size:32px;line-height:1.35;letter-spacing
 <script src="js/icons.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/accuracy.js"></script>
 <script>
 let currentTab = 'login';
 let currentOTP = '';

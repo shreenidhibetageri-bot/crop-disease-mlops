@@ -14,6 +14,10 @@ pymongo==4.17.0
 
 # Model
 tensorflow==2.12.0
+# Keep numpy at 1.23.5 (TensorFlow 2.12 setup).
+# retrieval/ also needs faiss-cpu==1.7.4, installed with retrieval/constraints.txt (see retrieval/README.md).
+# Do not move to faiss 1.8: 1.9+ needs numpy>=1.25, and on Windows 1.8.0 crashes next to torch
+# with "OMP: Error #15" (two OpenMP runtimes in one process).
 numpy==1.23.5
 pillow==12.1.1
 

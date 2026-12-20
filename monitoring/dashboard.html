@@ -167,8 +167,8 @@
 <div class="grid">
   <div class="card">
     <div class="label">Model Accuracy</div>
-    <div class="value" id="accuracy">97.76%</div>
-    <div class="sub">EfficientNetB0 — Test Set</div>
+    <div class="value" data-acc="top1">60.6%</div>
+    <div class="sub"><span data-acc="model">ConvNeXt-Tiny</span> — <span data-acc="claim">99.1% on lab images, 60.6% top-1 and 93.2% top-3 on real-world web photos (236 images, 27 classes)</span></div>
   </div>
   <div class="card blue">
     <div class="label">Total Requests</div>
@@ -213,22 +213,22 @@
     <tbody>
       <tr>
         <td>Model</td>
-        <td>EfficientNetB0</td>
+        <td data-acc="model">ConvNeXt-Tiny</td>
         <td><span class="badge green">Active</span></td>
       </tr>
       <tr>
-        <td>Test Accuracy</td>
-        <td>97.76%</td>
-        <td><span class="badge green">Excellent</span></td>
+        <td>Accuracy</td>
+        <td data-acc="claim">99.1% on lab images, 60.6% top-1 and 93.2% top-3 on real-world web photos (236 images, 27 classes)</td>
+        <td><span class="badge green">Measured</span></td>
       </tr>
       <tr>
-        <td>Dataset</td>
+        <td>Dataset (old model v0)</td>
         <td>PlantVillage (54,306 images)</td>
         <td><span class="badge green">Loaded</span></td>
       </tr>
       <tr>
         <td>Classes</td>
-        <td>38 Disease Classes</td>
+        <td><span data-acc="classes">71</span> Disease Classes</td>
         <td><span class="badge green">Ready</span></td>
       </tr>
       <tr>
@@ -273,6 +273,8 @@
 <button class="refresh-btn" onclick="fetchMetrics()">🔄 Refresh Metrics</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="../frontend/js/i18n.js"></script>
+<script src="../frontend/js/accuracy.js"></script>
 <script>
   // Clock
   function updateClock() {
@@ -350,11 +352,9 @@
 
       const healthy  = getVal('crop_disease_healthy_total');
       const diseased = getVal('crop_disease_diseased_total');
-      const accuracy = getVal('crop_disease_model_accuracy');
       const total    = healthy + diseased;
 
       // Update cards
-      document.getElementById('accuracy').textContent      = accuracy.toFixed(2) + '%';
       document.getElementById('totalReq').textContent      = total;
       document.getElementById('healthyCount').textContent  = healthy;
       document.getElementById('diseasedCount').textContent = diseased;
