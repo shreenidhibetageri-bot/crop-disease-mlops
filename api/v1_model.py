@@ -83,8 +83,8 @@ def stats():
         "total_crops": len({name.split("___")[0] for name in class_names()}),
         "accuracy": f"{results['field_test']['top1']:.1%}",
         "model": "ConvNeXt-Tiny",
-        "response_time": f"{latency['mean_seconds']:.2f}s" if latency else None,
-        "response_time_measured": f"mean of {latency['n']} {latency['measured']}" if latency else None,
+        "response_time": f"{latency['mean_seconds']:g}s" if latency else None,
+        "response_time_measured": latency["measured"] if latency else None,
         "evaluations": {
             "lab_val": score(results["lab_val"], "Lab validation photos"),
             "field_test": score(results["field_test"], "PlantWild field photos"),
