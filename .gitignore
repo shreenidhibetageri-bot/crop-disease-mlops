@@ -24,3 +24,16 @@ k8s/secret.yaml
 # Local environment and backup copies
 venv/
 _backup_before_gemini_fix/
+
+field_test
+field_test_nonleaf
+field_test_unsupported
+v1/
+*.zip
+field_eval_wrong.csv
+field_eval_wrong*.csv
+demo_photos
+demo_class_report.csv
+demo_candidates.csv
+before_after_*.csv
+docs/

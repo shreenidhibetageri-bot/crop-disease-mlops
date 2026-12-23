@@ -4,7 +4,7 @@ from pymongo import MongoClient
 from pymongo.errors import ConnectionFailure
 
 # ── MongoDB Connection ───────────────────────────────────────
-MONGO_URI = "mongodb+srv://shreenidhibetageri051_db_user:cropai123@tasktracker.m0yxo0c.mongodb.net/?appName=tasktracker"
+MONGO_URI = os.getenv("MONGODB_URI", "mongodb+srv://shreenidhibetageri051_db_user:paste your password here@tasktracker.m0yxo0c.mongodb.net/?appName=tasktracker")  # env var wins; paste the password here only locally, never commit it
 
 # Database and collection names
 DB_NAME         = "cropai_db"

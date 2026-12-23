@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Microphone and speech test</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px}
+  button,select{font-size:16px;padding:6px 14px}
+  #meter{height:18px;border:1px solid #777;margin:12px 0;border-radius:4px;overflow:hidden}
+  #bar{height:100%;width:0;background:#2e9e44}
+  #text{min-height:2em;border:1px solid #ccc;padding:8px;font-size:18px}
+  #error{color:#b00020;font-weight:600}
+  #log{background:#111;color:#ddd;padding:10px;height:320px;overflow:auto;white-space:pre-wrap;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Microphone and speech test</h1>
+<p>Press Start, then speak. A moving green bar means the browser receives sound from the microphone.
+Words in the box mean the browser's speech service works.</p>
+<button id="start">Start</button> <button id="stop" disabled>Stop</button>
+<select id="lang" aria-label="Language">
+  <option value="en-IN">English (en-IN)</option>
+  <option value="en-US">English US (en-US)</option>
+  <option value="hi-IN">हिन्दी (hi-IN)</option>
+  <option value="kn-IN">ಕನ್ನಡ (kn-IN)</option>
+  <option value="te-IN">తెలుగు (te-IN)</option>
+  <option value="ta-IN">தமிழ் (ta-IN)</option>
+  <option value="mr-IN">मराठी (mr-IN)</option>
+  <option value="bn-IN">বাংলা (bn-IN)</option>
+  <option value="gu-IN">ગુજરાતી (gu-IN)</option>
+</select>
+<div id="meter"><div id="bar"></div></div>
+<p id="mic"></p>
+<p id="error" role="alert"></p>
+<div id="text"></div>
+<h2>Log</h2>
+<div id="log"></div>
+<script>
+const $ = id => document.getElementById(id);
+const MESSAGES = {
+  'not-allowed': 'Microphone or speech access is blocked for this page.',
+  'service-not-allowed': 'This browser does not allow its speech service.',
+  'no-speech': 'The speech service heard no speech.',
+  'audio-capture': 'No working microphone was found.',
+  'network': 'The speech service could not be reached (internet, VPN, firewall or browser).',
+  'language-not-supported': 'This browser cannot recognise the selected language.',
+  'aborted': 'Recognition was stopped before it finished.'
+};
+let rec = null, stream = null, audio = null, frame = 0, peak = 0;
+
+function log(name, detail) {
+  const line = new Date().toISOString().slice(11, 23) + '  ' + name + (detail ? '  ' + detail : '');
+  console.log(line);
+  $('log').textContent += line + '\n';
+  $('log').scrollTop = $('log').scrollHeight;
+}
+function fail(message) { $('error').textContent += message + ' '; log('PROBLEM', message); }
+
+async function startMeter() {
+  if (!navigator.mediaDevices?.getUserMedia) return fail('This browser cannot open the microphone here.');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    return fail('Could not open the microphone: ' + e.name + ' - ' + e.message);
+  }
+  const track = stream.getAudioTracks()[0];
+  $('mic').textContent = 'Microphone in use: ' + track.label;
+  log('getUserMedia ok', track.label + (track.muted ? ' (MUTED)' : ''));
+  audio = new AudioContext();
+  await audio.resume();
+  const analyser = audio.createAnalyser();
+  audio.createMediaStreamSource(stream).connect(analyser);
+  const data = new Uint8Array(analyser.fftSize);
+  peak = 0;
+  (function draw() {
+    analyser.getByteTimeDomainData(data);
+    let sum = 0;
+    for (const v of data) sum += (v - 128) ** 2;
+    const level = Math.min(1, Math.sqrt(sum / data.length) / 40);
+    peak = Math.max(peak, level);
+    $('bar').style.width = level * 100 + '%';
+    frame = requestAnimationFrame(draw);
+  })();
+}
+
+function startRecognition() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return fail('This browser does not support speech recognition. Use Chrome or Edge.');
+  rec = new Recognition();
+  rec.lang = $('lang').value;
+  rec.continuous = true;
+  rec.interimResults = true;
+  for (const name of ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'nomatch'])
+    rec.addEventListener(name, () => log(name));
+  rec.onresult = e => {
+    const text = Array.from(e.results, r => r[0].transcript).join('');
+    $('text').textContent = text;
+    log('result', (e.results[e.results.length - 1].isFinal ? 'final: ' : 'interim: ') + text);
+  };
+  rec.onerror = e => {
+    log('error', e.error + (e.message ? ' - ' + e.message : ''));
+    fail((MESSAGES[e.error] || 'Speech recognition failed.') + ' (' + e.error + ')');
+  };
+  rec.onend = () => { log('end'); stopAll(); };
+  try { rec.start(); log('start() called', rec.lang); }
+  catch (e) { fail('Could not start: ' + e.name + ' - ' + e.message); }
+}
+
+function stopAll() {
+  if (!$('start').disabled) return;
+  cancelAnimationFrame(frame);
+  if (stream) {
+    log('volume', 'highest level seen: ' + Math.round(peak * 100) + '%' + (peak < 0.05 ? ' (almost silent)' : ''));
+    stream.getTracks().forEach(t => t.stop());
+  }
+  audio?.close();
+  stream = audio = null;
+  $('bar').style.width = '0';
+  $('start').disabled = false;
+  $('stop').disabled = true;
+}
+
+$('start').onclick = async () => {
+  $('start').disabled = true;
+  $('stop').disabled = false;
+  $('error').textContent = $('text').textContent = '';
+  await startMeter();
+  startRecognition();
+};
+$('stop').onclick = () => { log('stop() called'); if (rec) rec.stop(); stopAll(); };
+window.onerror = (message) => fail('Page error: ' + message);
+window.onunhandledrejection = e => fail('Page error: ' + e.reason);
+log('page', location.origin + ' | secure context: ' + isSecureContext);
+log('browser', navigator.userAgent);
+log('speech recognition supported', String(!!(window.SpeechRecognition || window.webkitSpeechRecognition)));
+</script>
+</body>
+</html>

@@ -510,6 +510,7 @@
             <button class="chat-voice-btn" id="speakerBtn" onclick="toggleSpeaker()" title="Toggle voice output" aria-label="Voice output" aria-pressed="true"><span data-icon="volume" data-size="20"></span></button>
             <button class="chat-voice-btn" id="voiceMicBtn" onclick="toggleVoiceInput()" title="Tap to speak" aria-label="Speak"><span data-icon="mic" data-size="20"></span></button>
           </div>
+          <p class="text-small text-muted" id="voiceStatus" role="status" hidden></p>
           <button class="btn btn--lime chat-send" onclick="sendMsg()" aria-label="Send" title="Send"><span data-icon="send" data-size="20"></span></button>
         </div>
       </div>
@@ -5117,8 +5118,7 @@ function generateFallbackForecast(){
 }
 
 // ═══════════════ VOICE ASSISTANT ═══════════════════════
-let recognition = null;
-let isRecording = false;
+let recognition = null; // set only while a voice session is running
 let synthesis = window.speechSynthesis;
 
 // Language codes for Web Speech API
@@ -5133,84 +5133,98 @@ const speechLangCodes = {
   'gu': 'gu-IN'
 };
 
-function initVoiceRecognition(){
-  // Check browser support
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SpeechRecognition){
-    return null;
+// Recognition listens for Indian English; spoken replies keep the codes above
+const recognitionLang = lang => lang === 'en' ? 'en-IN' : speechLangCodes[lang] || 'en-IN';
+
+// Web Speech error code -> i18n key
+const voiceErrors = {
+  'not-allowed': 'voice_not_allowed',
+  'service-not-allowed': 'voice_service',
+  'no-speech': 'voice_no_speech',
+  'audio-capture': 'voice_capture',
+  'network': 'voice_network',
+  'language-not-supported': 'voice_language',
+  'aborted': 'voice_aborted'
+};
+
+function voiceLog(name, detail){
+  console.log(`[voice ${new Date().toISOString()}] ${name}`, detail === undefined ? '' : detail);
+}
+
+// The line under the chat box stays until the next attempt; a toast alone is easy to miss
+function voiceStatus(key, code){
+  const line = document.getElementById('voiceStatus');
+  line.hidden = !key;
+  line.textContent = key ? CropI18n.t(key) + (code ? ' (' + code + ')' : '') : '';
+}
+
+function voiceProblem(key, code){
+  voiceStatus(key, code);
+  showToast('🎤 ' + CropI18n.t(key), true);
+}
+
+function setMicButton(recording){
+  const btn = document.getElementById('voiceMicBtn');
+  btn.classList.toggle('recording', recording);
+  btn.innerHTML = UI.icon(recording ? 'square' : 'mic', 20);
+  btn.title = recording ? 'Tap to stop' : 'Tap to speak';
+}
+
+function toggleVoiceInput(){
+  if(recognition){
+    stopVoiceInput();
+    return;
   }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!window.isSecureContext){ voiceProblem('voice_insecure'); return; }
+  if(!SpeechRecognition){ voiceProblem('voice_unsupported'); return; }
 
   const rec = new SpeechRecognition();
   rec.continuous = false;
   rec.interimResults = true;
   rec.maxAlternatives = 1;
+  rec.lang = recognitionLang(currentLang || 'en');
 
-  // Set language based on user's preference
-  const userLang = currentLang || 'en';
-  rec.lang = speechLangCodes[userLang] || 'en-US';
+  let heard = false, failed = false, sent = false;
+  ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'nomatch']
+    .forEach(name => rec.addEventListener(name, () => voiceLog(name)));
 
-  return rec;
-}
+  rec.onresult = (event) => {
+    const results = Array.from(event.results);
+    const transcript = results.map(r => r[0].transcript).join('');
+    const isFinal = results[results.length - 1].isFinal;
+    voiceLog('result', {transcript, isFinal});
+    heard = heard || !!transcript.trim();
+    document.getElementById('chatInput').value = transcript;
 
-function toggleVoiceInput(){
-  const btn = document.getElementById('voiceMicBtn');
-
-  if(isRecording){
-    stopVoiceInput();
-    return;
-  }
-
-  // Initialize if needed
-  if(!recognition){
-    recognition = initVoiceRecognition();
-    if(!recognition){
-      showToast('❌ Voice not supported in this browser. Try Chrome!', true);
-      return;
+    // If final result, send the message
+    if(isFinal && !sent && transcript.trim()){
+      sent = true;
+      stopVoiceInput();
+      setTimeout(sendMsgWithVoice, 300);
     }
+  };
 
-    recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map(r => r[0].transcript)
-        .join('');
+  rec.onerror = (event) => {
+    failed = true;
+    voiceLog('error', {error: event.error, message: event.message});
+    voiceProblem(voiceErrors[event.error] || 'voice_failed', event.error);
+  };
 
-      // Update input with transcript
-      document.getElementById('chatInput').value = transcript;
+  rec.onend = () => {
+    voiceLog('end', {heard, failed});
+    if(recognition === rec) recognition = null;
+    setMicButton(false);
+    if(!heard && !failed) voiceProblem('voice_no_speech');
+  };
 
-      // If final result, send the message
-      if(event.results[event.results.length - 1].isFinal){
-        stopVoiceInput();
-        setTimeout(() => {
-          if(transcript.trim()){
-            sendMsgWithVoice();
-          }
-        }, 300);
-      }
-    };
-
-    recognition.onerror = (event) => {
-      console.error('Voice error:', event.error);
-      let msg = '❌ Voice error';
-      if(event.error === 'no-speech') msg = '🤐 No speech detected. Try again!';
-      else if(event.error === 'not-allowed') msg = '🎤 Mic permission denied. Allow access!';
-      else if(event.error === 'network') msg = '🌐 Network error. Check internet!';
-      showToast(msg, true);
-      stopVoiceInput();
-    };
-
-    recognition.onend = () => {
-      stopVoiceInput();
-    };
-  }
-
-  // Update language to current selection
-  recognition.lang = speechLangCodes[currentLang] || 'en-US';
-
+  voiceStatus(null);
   try {
-    recognition.start();
-    isRecording = true;
-    btn.classList.add('recording');
-    btn.innerHTML = UI.icon('square', 20);
-    btn.title = 'Tap to stop';
+    voiceLog('start() called', {lang: rec.lang, page: location.origin});
+    rec.start();
+    recognition = rec;
+    setMicButton(true);
 
     // Show language indicator
     const langName = {
@@ -5220,20 +5234,16 @@ function toggleVoiceInput(){
 
     showToast(`🎤 Listening in ${langName}... Speak now!`);
   } catch(e){
-    showToast('❌ Could not start voice. Try again!', true);
+    console.error('Voice start failed:', e);
+    voiceProblem('voice_failed', e.name);
   }
 }
 
+// Asks the recognizer to finish; the button resets in onend
 function stopVoiceInput(){
-  isRecording = false;
-  const btn = document.getElementById('voiceMicBtn');
-  btn.classList.remove('recording');
-  btn.innerHTML = UI.icon('mic', 20);
-  btn.title = 'Tap to speak';
-
-  if(recognition){
-    try { recognition.stop(); } catch(e){}
-  }
+  if(!recognition) return;
+  voiceLog('stop() called');
+  try { recognition.stop(); } catch(e){ console.error('Voice stop failed:', e); }
 }
 
 function sendMsgWithVoice(){
