@@ -4,7 +4,7 @@ from pymongo import MongoClient
 from pymongo.errors import ConnectionFailure
 
 # ── MongoDB Connection ───────────────────────────────────────
-MONGO_URI = os.getenv("MONGODB_URI", "mongodb+srv://shreenidhibetageri051_db_user:paste your password here@tasktracker.m0yxo0c.mongodb.net/?appName=tasktracker")  # env var wins; paste the password here only locally, never commit it
+MONGO_URI = os.getenv("MONGODB_URI")  # set it in .env or the environment, never here
 
 # Database and collection names
 DB_NAME         = "cropai_db"
@@ -14,6 +14,10 @@ USERS_COL       = "users"
 # ── Connect to MongoDB ───────────────────────────────────────
 def get_database():
     """Connect to MongoDB and return database"""
+    if not MONGO_URI:
+        print("⚠️ MONGODB_URI is not set. Predictions will not be saved.")
+        return None
+
     try:
         client = MongoClient(MONGO_URI)
         # Test connection

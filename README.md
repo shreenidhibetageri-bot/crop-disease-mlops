@@ -1,39 +1,49 @@
-# Crop Disease Detection - MLOps on Kubernetes
+# CropAI: Crop Disease Detection with MLOps
 
-## Project Title
-A Kubernetes-Based MLOps Framework for Scalable Deep 
-Learning-Driven Crop Disease Detection in Smart Agriculture
+Upload a photo of a leaf and get the plant, the disease, a confidence score and a suggested treatment. A FastAPI backend serves the model, with MongoDB, MLflow, Docker, Kubernetes and GitHub Actions around it.
 
-## Domain
-Artificial Intelligence | Smart Agriculture | MLOps | Cloud Computing
+Team project, Department of Information Science & Engineering, Atria Institute of Technology, Bengaluru.
 
-## College
-Atria Institute of Technology, Bengaluru
-Department of Information Science & Engineering - 6ISE
+![CropAI login page](.github/assets/login.png)
 
-## Objectives
-1. Detect crop diseases from leaf images using Deep Learning
-2. Build automated MLOps pipeline for training and deployment
-3. Containerize the system using Docker
-4. Scale using Kubernetes cluster
-5. Expose REST API for real-time prediction
-6. Monitor performance using Prometheus and Grafana
+## Results
 
-## Tech Stack
-- Python, TensorFlow, EfficientNet
-- MLflow, Docker, Kubernetes
-- FastAPI, Prometheus, Grafana
-- GitHub Actions (CI/CD)
+Two models were built. Both score very well on lab photos, so both were also tested on 236 real-world web photos covering 27 classes.
 
-## Dataset
-PlantVillage Dataset - 54,000+ images, 38 disease classes
+| Model | Classes | Lab test accuracy | Real-world top-1 | Real-world top-3 |
+|---|---|---|---|---|
+| v0: EfficientNetB0 (TensorFlow) | 38 | 97.76% | 9.7% | not measured |
+| v1: ConvNeXt-Tiny (PyTorch) | 71 | 99.1% | 60.6% | 93.2% |
+
+**What we learned:** lab photos show one leaf on a plain background. A model can score 97.76% there and still fail on ordinary photos. This gap is called domain shift, and closing it was the main goal of v1.
+
+This repository includes the v0 weights, so a fresh clone runs v0. The v1 code is here, but its weights are not.
+
+![v0 training curves](models/training_graphs.png)
+
+## How it works
+
+1. **Preprocess:** images are resized to 224 x 224 and split 80/10/10 into train, validation and test sets.
+2. **Train:** transfer learning, tracked with MLflow. v0 first trains new top layers, then fine-tunes the later EfficientNetB0 layers.
+3. **Predict:** FastAPI returns the plant, disease, confidence and a treatment suggestion.
+4. **Check:** v1 also rejects photos that do not look like a leaf, marks uncertain results, and shows similar training images found with DINOv2 and FAISS.
+5. **Store:** accounts and prediction history are kept in MongoDB.
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Models | TensorFlow (v0), PyTorch (v1), DINOv2, FAISS |
+| Backend | Python, FastAPI, MongoDB Atlas, Gemini API for the chatbot |
+| Frontend | HTML, CSS, JavaScript, 8 Indian languages |
+| MLOps | MLflow, Docker, Kubernetes, GitHub Actions |
 
 ## Run it locally
 
-You need **Python 3.10** and Git.
+You need Python 3.10. The repository contains the image dataset, so use a shallow clone.
 
 ```bash
-git clone https://github.com/shreenidhibetageri-bot/crop-disease-mlops.git
+git clone --depth 1 https://github.com/shreenidhibetageri-bot/crop-disease-mlops.git
 cd crop-disease-mlops
 python -m venv venv
 venv\Scripts\activate            # Windows. On macOS/Linux: source venv/bin/activate
@@ -50,18 +60,41 @@ Copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.
 
 Without a `.env` file the server still starts and disease detection works.
 
-Start the API, then the web pages in a second terminal (with the virtual environment active):
+Start the API, then the web pages in a second terminal with the virtual environment active:
 
 ```bash
 uvicorn api.main:app --host 127.0.0.1 --port 8000
 python -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
-Open http://127.0.0.1:5500/login.html. The model (`models/crop_disease_model.h5`) is part of the repository.
+Open http://127.0.0.1:5500/login.html. The API docs are at http://127.0.0.1:8000/docs.
 
 To run the tests:
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r requirements.txt -r requirements-dev.txt
 pytest
 ```
+
+## Project structure
+
+```
+api/          FastAPI backend, database, security, v1 model
+src/          preprocessing, training, evaluation, dosage
+retrieval/    similar-image search
+frontend/     web pages
+mlflow/       experiment tracking
+k8s/          Kubernetes manifests
+docker/       Dockerfile used by CI
+models/       v0 weights, class names, metrics and charts
+notebooks/    exploratory data analysis
+data/         PlantVillage images, resized and split
+```
+
+## Dataset
+
+[PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset): 54,305 images, 38 classes, 14 crops. Used for v0.
+
+## Disclaimer
+
+Dosage suggestions are for demonstration. Check with an agricultural expert before treating a crop.
