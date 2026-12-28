@@ -29,6 +29,22 @@ This repository includes the v0 weights, so a fresh clone runs v0. The v1 code i
 4. **Check:** v1 also rejects photos that do not look like a leaf, marks uncertain results, and shows similar training images found with DINOv2 and FAISS.
 5. **Store:** accounts and prediction history are kept in MongoDB.
 
+## How AI is used
+
+| Part | AI used | What it does | Code |
+|---|---|---|---|
+| Disease detection | EfficientNetB0 (v0), ConvNeXt-Tiny (v1) | Names the crop and disease from a leaf photo | [`src/train.py`](src/train.py), [`api/v1_model.py`](api/v1_model.py) |
+| Similar cases (v1) | DINOv2 embeddings with FAISS search | Finds matching training photos and rejects photos that are not leaves | [`retrieval/search.py`](retrieval/search.py) |
+| CropAI Assist chatbot | Google Gemini API (an LLM) | Answers farming questions in English and 7 Indian languages | [`api/main.py`](api/main.py), [`frontend/dashboard.html`](frontend/dashboard.html) |
+
+How a chat message travels:
+
+1. The dashboard adds a system prompt (role, reply language, measured model accuracy) and the last 10 messages, so follow-up questions work.
+2. It sends them to `POST /api/chat`. The Gemini key stays on the server and never reaches the browser.
+3. The server calls `gemini-2.5-flash-lite`. If that is unavailable for the key, rate-limited, down or too slow, it tries `gemini-flash-latest`.
+
+In the app, Gemini replies are a Pro feature. Free accounts get keyword-based answers. The chatbot does not see the uploaded photo or the diagnosis.
+
 ## Tech stack
 
 | Area | Tools |
