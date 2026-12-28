@@ -485,7 +485,7 @@ def _chat_error(status_code, message):
 
 
 def _call_gemini(body_bytes, api_key):
-    """Blocking call, run in a worker thread. Moves to the next model on 429, 5xx, timeout or network error."""
+    """Blocking call, run in a worker thread. Moves to the next model on 404, 429, 5xx, timeout or network error."""
     for model in CHAT_MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         req = urllib.request.Request(
@@ -502,7 +502,8 @@ def _call_gemini(body_bytes, api_key):
             except Exception:
                 reason = ""
             print(f"⚠️ chat: model {model} failed with HTTP {code}")  # no key, no request text
-            if code == 429 or code >= 500:
+            # 404: Google does not offer every model to every key (new projects lose the older ones)
+            if code in (404, 429) or code >= 500:
                 continue
             if code in (401, 403) or "API_KEY_INVALID" in reason:
                 return _chat_error(502, "The server's chat key was rejected. Please tell the site owner.")
